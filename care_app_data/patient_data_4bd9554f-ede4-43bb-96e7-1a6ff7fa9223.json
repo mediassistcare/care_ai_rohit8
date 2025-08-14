@@ -1,0 +1,248 @@
+{
+  "created_at": "2025-08-12T23:51:02.699975",
+  "case_category": {
+    "case_category": "illness",
+    "case_description": "",
+    "completed_at": "2025-08-13T00:13:59.997711"
+  },
+  "step_completed": 6,
+  "data_timestamps": {
+    "1": "2025-08-13T00:13:59.997711",
+    "2": "2025-08-13T00:14:41.759262",
+    "3": "2025-08-13T00:14:55.222666",
+    "4": "2025-08-13T00:15:25.708431"
+  },
+  "registration": {
+    "full_name": "Savani Monika Digneshbhai",
+    "date_of_birth": "1995-04-04",
+    "gender": "female",
+    "address": "227/228, Krushna Nagar, Cowsway Road, Near Multi-Purpoj Hall, Katargam, Surat City, Surat, Gujarat - 395004",
+    "language": "english",
+    "occupation": "farmer",
+    "marital_status": "single",
+    "education_level": "primary",
+    "employment_status": "employed",
+    "economic_status": "bpl",
+    "income_source": "employment",
+    "diabetes": "no",
+    "hypertension": "no",
+    "asthma": "no",
+    "heart_disease": "no",
+    "family_history": "diabetes",
+    "calculated_age": "30",
+    "lab_reports": "yes",
+    "medical_images": "yes",
+    "signaling_reports": "yes",
+    "emr_existing": "no",
+    "emr_register": "no",
+    "aadhar_combined": "aadhaar.jpg",
+    "action_data": {
+      "full_name": "Savani Monika Digneshbhai",
+      "address": "227/228, Krushna Nagar, Cowsway Road, Near Multi-Purpoj Hall, Katargam, Surat City, Surat, Gujarat - 395004",
+      "language": "english",
+      "marital_status": "single",
+      "education_level": "primary",
+      "employment_status": "employed",
+      "economic_status": "bpl",
+      "income_source": "employment",
+      "family_history": "diabetes",
+      "lab_reports": "yes",
+      "medical_images": "yes",
+      "signaling_reports": "yes",
+      "emr_existing": "no",
+      "emr_register": "no",
+      "aadhar_combined": "aadhaar.jpg"
+    },
+    "outcome_data": {
+      "date_of_birth": "1995-04-04",
+      "gender": "female",
+      "occupation": "farmer",
+      "diabetes": "no",
+      "hypertension": "no",
+      "asthma": "no",
+      "heart_disease": "no",
+      "calculated_age": "30"
+    },
+    "completed_at": "2025-08-13T00:14:41.743369"
+  },
+  "vitals": {
+    "temperature": "106",
+    "temperature_unit": "fahrenheit",
+    "pulse_rate": "72",
+    "respiratory_rate": "16",
+    "systolic_bp": "160",
+    "diastolic_bp": "80",
+    "oxygen_saturation": "80",
+    "body_fat_percentage": "",
+    "fat_mass": "",
+    "lean_body_mass": "",
+    "muscle_mass": "",
+    "bone_density": "",
+    "total_body_water": "",
+    "bmi": "",
+    "segmental_analysis": "",
+    "blood_glucose": "300",
+    "glucose_timing": "random",
+    "lung_congestion": "none",
+    "water_in_lungs": "none",
+    "heart_lung_notes": "",
+    "ecg_available": "no",
+    "ecg_findings": "",
+    "fev1": "",
+    "pef": "",
+    "respiratory_notes": "",
+    "mouth_throat_comments": "",
+    "throat_manual_comments": "",
+    "infection_location": "",
+    "skin_infection_comments": "",
+    "tongue_ai_insights": "",
+    "throat_ai_insights": "",
+    "infection_ai_insights": "",
+    "completed_at": "2025-08-13T00:14:55.222666"
+  },
+  "follow_up_questions": {
+    "generated_questions": {
+      "questions": [
+        {
+          "id": "q1",
+          "question": "Your temperature reading of 106\u00b0F is above the normal range of 97.0-99.5\u00b0F. How long have you been experiencing this elevated temperature?",
+          "category": "vitals_abnormal",
+          "priority": "critical",
+          "reasoning": "This question targets the specific abnormal vital sign to understand duration and progression",
+          "abnormal_finding": "Temperature 106\u00b0F",
+          "normal_range": "97.0-99.5\u00b0F",
+          "vital_sign_affected": "temperature"
+        },
+        {
+          "id": "q2",
+          "question": "Your temperature reading of 106\u00b0F is above the normal range of 97.0-99.5\u00b0F. Have you experienced any symptoms such as chills, sweating, or confusion?",
+          "category": "vitals_abnormal",
+          "priority": "critical",
+          "reasoning": "This question aims to identify symptoms associated with the high temperature",
+          "abnormal_finding": "Temperature 106\u00b0F",
+          "normal_range": "97.0-99.5\u00b0F",
+          "vital_sign_affected": "temperature"
+        },
+        {
+          "id": "q3",
+          "question": "Your systolic blood pressure reading of 160 mmHg is above the normal range of 90-120 mmHg. Have you noticed any headaches, dizziness, or vision changes?",
+          "category": "vitals_abnormal",
+          "priority": "high",
+          "reasoning": "This question seeks to identify symptoms related to high blood pressure",
+          "abnormal_finding": "Systolic BP 160 mmHg",
+          "normal_range": "90-120 mmHg",
+          "vital_sign_affected": "blood_pressure"
+        },
+        {
+          "id": "q4",
+          "question": "Your oxygen saturation level of 80% is below the normal range of >95%. Have you experienced any shortness of breath or chest pain?",
+          "category": "vitals_abnormal",
+          "priority": "critical",
+          "reasoning": "This question aims to identify symptoms associated with low oxygen saturation",
+          "abnormal_finding": "Oxygen saturation 80%",
+          "normal_range": ">95%",
+          "vital_sign_affected": "oxygen_saturation"
+        },
+        {
+          "id": "q5",
+          "question": "Your blood glucose level of 300 mg/dL is above the normal random range of <140 mg/dL. Have you experienced any increased thirst, frequent urination, or fatigue?",
+          "category": "vitals_abnormal",
+          "priority": "high",
+          "reasoning": "This question seeks to identify symptoms related to high blood glucose levels",
+          "abnormal_finding": "Blood glucose 300 mg/dL",
+          "normal_range": "<140 mg/dL",
+          "vital_sign_affected": "blood_glucose"
+        }
+      ],
+      "vital_status": {
+        "all_normal": false,
+        "abnormal_findings": [
+          "Temperature 106\u00b0F (normal range 97.0-99.5\u00b0F)",
+          "Systolic BP 160 mmHg (normal range 90-120 mmHg)",
+          "Oxygen saturation 80% (normal range >95%)",
+          "Blood glucose 300 mg/dL (normal range <140 mg/dL)"
+        ],
+        "total_abnormal_count": 4
+      },
+      "analysis_summary": "The patient has several vital signs outside normal ranges: elevated temperature, high systolic blood pressure, low oxygen saturation, and high blood glucose. Questions are generated to assess the duration, symptoms, and possible causes of these abnormalities.",
+      "critical_flags": [
+        "Temperature 106\u00b0F",
+        "Oxygen saturation 80%"
+      ]
+    },
+    "generated_at": "2025-08-13T00:15:06.637911"
+  },
+  "step4_assessment": {
+    "emergency_contact": {
+      "name": "",
+      "phone": "",
+      "relationship": null
+    },
+    "medications": {
+      "diabetes": "",
+      "blood_pressure": "",
+      "asthma": "",
+      "heart_condition": "",
+      "other": ""
+    },
+    "ai_responses": {
+      "ai_question_critical_0": "",
+      "ai_question_critical_1": "",
+      "ai_question_critical_2": "",
+      "ai_question_critical_3": "",
+      "ai_question_critical_4": ""
+    },
+    "files_uploaded": {},
+    "completed_at": "2025-08-13T00:15:17.754976"
+  },
+  "complaints": {
+    "raw_text": "fever, chills",
+    "symptoms_count": 2,
+    "chief_complaint": "Fever and chills",
+    "urgency_level": "medium",
+    "completed_at": "2025-08-13T00:15:25.708431"
+  },
+  "llm_timestamps": {
+    "4": "2025-08-13T00:15:25.722801"
+  },
+  "question_responses": {
+    "responses": {
+      "0": {
+        "question": "When did your fever first begin?",
+        "answer_value": "2_to_3_days",
+        "answer_text": "2 to 3 days ago",
+        "clinical_significance": "May indicate a progressing infection.",
+        "timestamp": "2025-08-12T18:46:12.271Z"
+      },
+      "1": {
+        "question": "How long have you been experiencing chills?",
+        "answer_value": "2_to_3_days",
+        "answer_text": "2 to 3 days",
+        "clinical_significance": "May indicate a progressing infection.",
+        "timestamp": "2025-08-12T18:46:13.182Z"
+      },
+      "2": {
+        "question": "How would you rate the severity of your fever?",
+        "answer_value": "moderate",
+        "answer_text": "Moderate (102-103\u00b0F)",
+        "clinical_significance": "Indicates a more significant infection or inflammatory response.",
+        "timestamp": "2025-08-12T18:46:14.189Z"
+      },
+      "3": {
+        "question": "What triggers or worsens your chills?",
+        "answer_value": "physical_activity",
+        "answer_text": "Physical activity",
+        "clinical_significance": "Could indicate an underlying infection or inflammatory process.",
+        "timestamp": "2025-08-12T18:46:15.086Z"
+      },
+      "4": {
+        "question": "Do you experience any other symptoms along with fever and chills?",
+        "answer_value": "nausea",
+        "answer_text": "Nausea",
+        "clinical_significance": "May indicate systemic infection or gastrointestinal involvement.",
+        "timestamp": "2025-08-12T18:46:16.218Z"
+      }
+    },
+    "completed_at": "2025-08-13T00:16:17.463438"
+  }
+}

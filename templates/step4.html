@@ -1,0 +1,2689 @@
+{% extends "base.html" %}
+
+{% block title %}Medical Reports & Clinical Assessment - Care Diagnostics{% endblock %}
+
+{% block content %}
+<div class="step-container">
+    <div class="step-header">
+        <h2><i class="fas fa-file-medical"></i> Step 3: Medical Reports & Clinical Assessment</h2>
+        <p>Upload your medical reports and provide detailed clinical information for comprehensive analysis</p>
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: 60%"></div>
+        </div>
+        
+        <!-- Patient Summary from Previous Steps (Hidden until loading completes) -->
+        <div class="patient-summary-card" id="patient-summary-card" style="display: none;">
+            <h4><i class="fas fa-user"></i> Patient Summary</h4>
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <strong>Name:</strong> <span id="patient-name">Loading...</span>
+                </div>
+                <div class="summary-item">
+                    <strong>Contact:</strong> <span id="patient-contact">Loading...</span>
+                </div>
+                <div class="summary-item">
+                    <strong>Emergency Contact:</strong> <span id="emergency-contact">Loading...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overall Loading State -->
+    <div id="overall-loading" class="loading-container">
+        <div class="loading-content">
+            <i class="fas fa-spinner fa-spin fa-3x"></i>
+            <h3>Loading Medical Assessment</h3>
+            <p>Please wait while we prepare your comprehensive medical assessment form...</p>
+        </div>
+    </div>
+
+    <form id="clinical-assessment-form" class="medical-form" enctype="multipart/form-data" style="display: none;">
+        
+        <!-- Pagination Dots -->
+        <div class="pagination-dots">
+            <div class="dot active" data-section="1">
+                <span class="dot-number">1</span>
+                <span class="dot-label">Medical Reports & Information</span>
+            </div>
+            <div class="dot" data-section="2">
+                <span class="dot-number">2</span>
+                <span class="dot-label">AI-Powered Assessment</span>
+            </div>
+        </div>
+        
+        <!-- Section 1: Medical Reports Upload + Contact & Medications -->
+        <div class="form-section-container" id="section-1" style="display: block;">
+        
+        <!-- Section 1A: Medical Reports Upload -->
+        <div class="section-wrapper">
+            <div class="section-header">
+                <h2><i class="fas fa-upload"></i> Medical Reports Upload</h2>
+                <p>Upload your medical reports for AI-powered analysis and comprehensive insights</p>
+            </div>
+
+            <!-- Laboratory Test Reports -->
+            <div class="form-section">
+                <h3><i class="fas fa-flask"></i> Laboratory Test Reports</h3>
+                <div class="upload-container">
+                    <div class="upload-area" id="lab-upload-area">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <h4>Drop Lab Reports Here or Click to Upload</h4>
+                        <p>Supports: PDF, JPEG, PNG files (Max 10MB each)</p>
+                        <input type="file" id="lab-reports" name="lab_reports" multiple 
+                               accept=".pdf,.jpg,.jpeg,.png" style="display: none;">
+                    </div>
+                    <div id="lab-reports-list" class="uploaded-files-list"></div>
+                </div>
+                <!-- Lab Reports AI Insights -->
+                <div id="lab-insights" class="insights-container" style="margin-top: 20px;"></div>
+            </div>
+
+            <!-- Medical Images -->
+            <div class="form-section">
+                <h3><i class="fas fa-x-ray"></i> Medical Images</h3>
+                <div class="form-group">
+                    <label>Type of Medical Image</label>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="medical_image_type" value="x-ray">
+                            <span class="radio-custom"></span>
+                            <span class="radio-text">X-Ray</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="medical_image_type" value="mri">
+                            <span class="radio-custom"></span>
+                            <span class="radio-text">MRI Scan</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="medical_image_type" value="ct-scan">
+                            <span class="radio-custom"></span>
+                            <span class="radio-text">CT Scan</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="medical_image_type" value="ultrasound">
+                            <span class="radio-custom"></span>
+                            <span class="radio-text">Ultrasound</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="medical_image_type" value="mammography">
+                            <span class="radio-custom"></span>
+                            <span class="radio-text">Mammography</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="medical_image_type" value="endoscopy">
+                            <span class="radio-custom"></span>
+                            <span class="radio-text">Endoscopy</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="medical_image_type" value="other">
+                            <span class="radio-custom"></span>
+                            <span class="radio-text">Other</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="upload-container">
+                    <div class="upload-area" id="medical-images-upload-area">
+                        <i class="fas fa-images"></i>
+                        <h4>Drop Medical Images Here or Click to Upload</h4>
+                        <p>Supports: PDF, JPEG, PNG, DICOM files (Max 15MB each)</p>
+                        <input type="file" id="medical-images" name="medical_images" multiple 
+                               accept=".pdf,.jpg,.jpeg,.png,.dcm" style="display: none;">
+                    </div>
+                    <div id="medical-images-list" class="uploaded-files-list"></div>
+                </div>
+                <!-- Medical Images AI Insights -->
+                <div id="medical-image-insights" class="insights-container" style="margin-top: 20px;"></div>
+            </div>
+
+            <!-- Signaling Reports -->
+            <div class="form-section">
+                <h3><i class="fas fa-heartbeat"></i> Signaling Reports (ECG, EEG, etc.)</h3>
+                <div class="form-group">
+                    <label>Type of Signal Report</label>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="signal_report_type" value="ecg">
+                            <span class="radio-custom"></span>
+                            <span class="radio-text">ECG (Electrocardiogram)</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="signal_report_type" value="eeg">
+                            <span class="radio-custom"></span>
+                            <span class="radio-text">EEG (Electroencephalogram)</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="signal_report_type" value="emg">
+                            <span class="radio-custom"></span>
+                            <span class="radio-text">EMG (Electromyogram)</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="signal_report_type" value="stress-test">
+                            <span class="radio-custom"></span>
+                            <span class="radio-text">Stress Test</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="signal_report_type" value="holter-monitor">
+                            <span class="radio-custom"></span>
+                            <span class="radio-text">Holter Monitor</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="signal_report_type" value="other">
+                            <span class="radio-custom"></span>
+                            <span class="radio-text">Other</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="upload-container">
+                    <div class="upload-area" id="signal-reports-upload-area">
+                        <i class="fas fa-chart-line"></i>
+                        <h4>Drop Signal Reports Here or Click to Upload</h4>
+                        <p>Supports: PDF, JPEG, PNG files (Max 10MB each)</p>
+                        <input type="file" id="signal-reports" name="signal_reports" multiple 
+                               accept=".pdf,.jpg,.jpeg,.png" style="display: none;">
+                    </div>
+                    <div id="signal-reports-list" class="uploaded-files-list"></div>
+                </div>
+                <!-- Signal Reports AI Insights -->
+                <div id="signal-insights" class="insights-container" style="margin-top: 20px;"></div>
+            </div>
+        </div>
+
+        <!-- Section 1B: Contact Information & Medications -->
+        <div class="section-wrapper">
+            <div class="section-header">
+                <h2><i class="fas fa-user-md"></i> Medical Information</h2>
+                <p>Provide your emergency contact details and current medications</p>
+            </div>
+
+            <!-- Emergency Contact Information -->
+            <div class="form-section">
+                <h3><i class="fas fa-phone"></i> Emergency Contact Information</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="emergency_contact_name">Emergency Contact Name *</label>
+                        <input type="text" id="emergency_contact_name" name="emergency_contact_name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="emergency_contact_phone">Emergency Phone Number *</label>
+                        <input type="tel" id="emergency_contact_phone" name="emergency_contact_phone" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Relationship</label>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="emergency_contact_relationship" value="spouse">
+                                <span class="radio-custom"></span>
+                                <span class="radio-text">Spouse</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="emergency_contact_relationship" value="parent">
+                                <span class="radio-custom"></span>
+                                <span class="radio-text">Parent</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="emergency_contact_relationship" value="child">
+                                <span class="radio-custom"></span>
+                                <span class="radio-text">Child</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="emergency_contact_relationship" value="sibling">
+                                <span class="radio-custom"></span>
+                                <span class="radio-text">Sibling</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="emergency_contact_relationship" value="friend">
+                                <span class="radio-custom"></span>
+                                <span class="radio-text">Friend</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="emergency_contact_relationship" value="other">
+                                <span class="radio-custom"></span>
+                                <span class="radio-text">Other</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Current Medications -->
+            <div class="form-section">
+                <h3><i class="fas fa-pills"></i> Current Medications</h3>
+                <div class="medication-categories">
+                    <!-- First Row -->
+                    <div class="medication-category diabetes">
+                        <h4>
+                            <div class="medication-icon-text">
+                                <i class="fas fa-heartbeat"></i> 
+                                <span>Diabetes Medications</span>
+                            </div>
+                        </h4>
+                        <textarea id="diabetes_medications" name="diabetes_medications" 
+                                  placeholder="List diabetes medications, dosages, and frequency...&#10;&#10;Example:&#10;• Metformin 500mg - Twice daily with meals&#10;• Insulin glargine 20 units - Once daily at bedtime"></textarea>
+                    </div>
+                    
+                    <div class="medication-category bp">
+                        <h4>
+                            <div class="medication-icon-text">
+                                <i class="fas fa-tint"></i> 
+                                <span>Blood Pressure Medications</span>
+                            </div>
+                        </h4>
+                        <textarea id="bp_medications" name="bp_medications" 
+                                  placeholder="List blood pressure medications, dosages, and frequency...&#10;&#10;Example:&#10;• Lisinopril 10mg - Once daily in the morning&#10;• Amlodipine 5mg - Once daily"></textarea>
+                    </div>
+                    
+                    <!-- Second Row -->
+                    <div class="medication-category asthma">
+                        <h4>
+                            <div class="medication-icon-text">
+                                <i class="fas fa-lungs"></i> 
+                                <span>Asthma Medications</span>
+                            </div>
+                        </h4>
+                        <textarea id="asthma_medications" name="asthma_medications" 
+                                  placeholder="List asthma medications, inhalers, dosages, and frequency...&#10;&#10;Example:&#10;• Albuterol inhaler - 2 puffs as needed for wheezing&#10;• Fluticasone inhaler - 2 puffs twice daily"></textarea>
+                    </div>
+                    
+                    <div class="medication-category heart">
+                        <h4>
+                            <div class="medication-icon-text">
+                                <i class="fas fa-heart"></i> 
+                                <span>Heart Condition Medications</span>
+                            </div>
+                        </h4>
+                        <textarea id="heart_medications" name="heart_medications" 
+                                  placeholder="List heart medications, dosages, and frequency...&#10;&#10;Example:&#10;• Atorvastatin 20mg - Once daily at bedtime&#10;• Metoprolol 50mg - Twice daily"></textarea>
+                    </div>
+                    
+                    <!-- Full Width Row for Other Medications -->
+                    <div class="medication-category other" style="grid-column: 1 / -1; max-width: none;">
+                        <h4>
+                            <div class="medication-icon-text">
+                                <i class="fas fa-capsules"></i> 
+                                <span>Other Medications & Supplements</span>
+                            </div>
+                        </h4>
+                        <textarea id="other_medications" name="other_medications" 
+                                  placeholder="List any other medications, supplements, or vitamins...&#10;&#10;Example:&#10;• Vitamin D3 1000 IU - Once daily&#10;• Multivitamin - Once daily with breakfast&#10;• Ibuprofen 200mg - As needed for pain"
+                                  style="min-height: 160px;"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 1 Navigation -->
+        <div class="section-navigation">
+            <button type="button" class="btn-secondary" onclick="window.location.href='/step2'">
+                <i class="fas fa-arrow-left"></i> Back to Vital Signs
+            </button>
+            <button type="button" class="btn-primary" onclick="nextSection()">
+                AI Assessment <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+        
+        </div> <!-- End of Section 1 -->
+
+        <!-- Section 2: AI-Powered Assessment -->
+        <div class="form-section-container" id="section-2" style="display: none;">
+        
+        <!-- Section 2: AI-Generated Questions & Analysis -->
+        <div class="section-wrapper">
+            <div class="section-header">
+                <h2><i class="fas fa-robot"></i> AI-Powered Assessment</h2>
+                <p>Personalized questions and analysis based on your medical data</p>
+            </div>
+
+            <!-- AI-Generated Follow-up Questions -->
+            <div class="form-section">
+                <h3><i class="fas fa-brain"></i> AI-Generated Follow-up Questions</h3>
+                
+                <!-- Loading State -->
+                <div id="loading-questions" class="loading-container">
+                    <div class="loading-content">
+                        <i class="fas fa-spinner fa-spin fa-2x"></i>
+                        <h4>Analyzing Your Data</h4>
+                        <p>Generating personalized follow-up questions based on your registration, vital signs, and uploaded reports...</p>
+                    </div>
+                </div>
+                
+                <!-- Questions Container -->
+                <div id="ai-questions-container" style="display: none;">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>AI-Powered Assessment:</strong> These questions are specifically generated based on your vital signs, medical history, and any abnormal parameters detected.
+                    </div>
+                    
+                    <!-- Priority Navigation -->
+                    <div class="priority-navigation">
+                        <div class="priority-tabs">
+                            <button class="priority-tab active" data-priority="critical" onclick="showPriorityQuestions('critical')">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <span>High Priority</span>
+                                <span class="question-count" id="critical-count">0</span>
+                            </button>
+                            <button class="priority-tab" data-priority="medium" onclick="showPriorityQuestions('medium')">
+                                <i class="fas fa-exclamation-circle"></i>
+                                <span>Medium Priority</span>
+                                <span class="question-count" id="medium-count">0</span>
+                            </button>
+                            <button class="priority-tab" data-priority="low" onclick="showPriorityQuestions('low')">
+                                <i class="fas fa-info-circle"></i>
+                                <span>Low Priority</span>
+                                <span class="question-count" id="low-count">0</span>
+                            </button>
+                        </div>
+                        
+                        <!-- Progress Indicator -->
+                        <div class="priority-progress">
+                            <div class="progress-text">
+                                <span id="current-priority-text">High Priority Questions</span>
+                                <span id="progress-text">1 of 3 sections</span>
+                            </div>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar-fill" id="priority-progress-fill"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Questions Lists by Priority -->
+                    <div id="critical-questions" class="priority-questions-section active">
+                        <div class="priority-header">
+                            <h4><i class="fas fa-exclamation-triangle text-danger"></i> High Priority Questions</h4>
+                            <p>These questions require immediate attention based on critical findings.</p>
+                        </div>
+                        <div class="questions-list" id="critical-questions-list">
+                            <!-- Critical priority questions will be inserted here -->
+                        </div>
+                    </div>
+                    
+                    <div id="medium-questions" class="priority-questions-section">
+                        <div class="priority-header">
+                            <h4><i class="fas fa-exclamation-circle text-warning"></i> Medium Priority Questions</h4>
+                            <p>Important questions to help assess your overall health condition.</p>
+                        </div>
+                        <div class="questions-list" id="medium-questions-list">
+                            <!-- Medium priority questions will be inserted here -->
+                        </div>
+                    </div>
+                    
+                    <div id="low-questions" class="priority-questions-section">
+                        <div class="priority-header">
+                            <h4><i class="fas fa-info-circle text-info"></i> Low Priority Questions</h4>
+                            <p>Additional questions to complete your comprehensive health assessment.</p>
+                        </div>
+                        <div class="questions-list" id="low-questions-list">
+                            <!-- Low priority questions will be inserted here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Navigation Buttons -->
+                    <div class="priority-navigation-buttons">
+                        <button class="btn-secondary" id="prev-priority-btn" onclick="previousPriority()" style="display: none;">
+                            <i class="fas fa-arrow-left"></i> Previous
+                        </button>
+                        <button class="btn-primary" id="next-priority-btn" onclick="nextPriority()">
+                            Next Priority <i class="fas fa-arrow-right"></i>
+                        </button>
+                        <button class="btn-success" id="complete-questions-btn" onclick="completeQuestions()" style="display: none;">
+                            <i class="fas fa-check"></i> Complete Assessment
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2 Navigation -->
+        <div class="section-navigation">
+            <button type="button" class="btn-secondary" onclick="prevSection()">
+                <i class="fas fa-arrow-left"></i> Back to Medical Info
+            </button>
+            <button type="button" class="btn-primary" onclick="submitForm()">
+                Continue to Symptoms <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+        
+        </div> <!-- End of Section 2 -->
+    </form>
+</div>
+{% endblock %}
+
+{% block styles %}
+<style>
+/* Enhanced Step 3 Styles */
+html {
+    scroll-behavior: smooth;
+}
+
+.step-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.step-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+/* Pagination Styles */
+.pagination-dots {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 30px;
+    padding: 20px 0;
+    gap: 30px;
+}
+
+.dot {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px;
+    border-radius: 25px;
+    background: #f8f9fa;
+    border: 2px solid #e9ecef;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    color: #6c757d;
+}
+
+.dot.active {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-color: #667eea;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+
+.dot.completed {
+    background: #28a745;
+    color: white;
+    border-color: #28a745;
+}
+
+.dot-number {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.dot.active .dot-number {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.dot-label {
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.form-section-container {
+    min-height: 600px;
+}
+
+.section-navigation {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 30px;
+    padding: 20px 0;
+}
+
+.step-header h2 {
+    margin: 0 0 10px 0;
+    font-size: 2.2em;
+}
+
+.progress-bar {
+    background: rgba(255,255,255,0.2);
+    height: 8px;
+    border-radius: 4px;
+    margin-top: 20px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    background: #4CAF50;
+    height: 100%;
+    transition: width 0.3s ease;
+}
+
+.patient-summary-card {
+    background: linear-gradient(135deg, #e8f5e8, #f0f8ff);
+    border: 2px solid #28a745;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 20px 0;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.patient-summary-card h4 {
+    color: #155724;
+    margin-bottom: 15px;
+    font-weight: 600;
+}
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+}
+
+.summary-item {
+    background: rgba(255,255,255,0.8);
+    padding: 10px;
+    border-radius: 5px;
+    border-left: 4px solid #28a745;
+}
+
+/* Section Organization */
+.section-wrapper {
+    background: #f8f9fa;
+    border-radius: 15px;
+    margin: 30px 0;
+    padding: 0;
+    border: 1px solid #e9ecef;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+
+.section-header {
+    background: linear-gradient(135deg, #007bff, #0056b3);
+    color: white;
+    padding: 25px 30px;
+    border-radius: 15px 15px 0 0;
+    margin-bottom: 0;
+}
+
+.section-header h2 {
+    margin: 0 0 8px 0;
+    font-size: 1.6rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.section-header p {
+    margin: 0;
+    opacity: 0.9;
+    font-size: 1rem;
+}
+
+.form-section {
+    background: white;
+    border-radius: 0;
+    padding: 25px 30px;
+    margin: 0;
+    border-bottom: 1px solid #e9ecef;
+    box-shadow: none;
+}
+
+.form-section:last-child {
+    border-bottom: none;
+    border-radius: 0 0 15px 15px;
+}
+
+.form-section h3 {
+    color: #495057;
+    margin: 0 0 20px 0;
+    padding: 0 0 10px 0;
+    border-bottom: 2px solid #f0f0f0;
+    font-size: 1.3rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Loading Container - Simplified */
+.loading-container {
+    text-align: center;
+    padding: 40px 20px;
+    background: #f8f9fa;
+    border-radius: 10px;
+    margin: 20px 0;
+}
+
+.loading-content i {
+    color: #007bff;
+    margin-bottom: 15px;
+}
+
+.loading-content h3 {
+    color: #333;
+    margin: 15px 0 8px 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.loading-content h4 {
+    color: #333;
+    margin: 15px 0 8px 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+.loading-content p {
+    color: #666;
+    font-size: 1rem;
+    margin: 0;
+}
+
+/* Upload Areas */
+.upload-container {
+    margin: 20px 0;
+}
+
+.upload-area {
+    border: 3px dashed #007bff;
+    border-radius: 12px;
+    padding: 30px;
+    text-align: center;
+    background: #f8f9fa;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-bottom: 20px;
+}
+
+.upload-area:hover {
+    border-color: #0056b3;
+    background: #e3f2fd;
+    transform: translateY(-2px);
+}
+
+.upload-area.drag-over {
+    border-color: #28a745;
+    background: #d4edda;
+}
+
+.upload-area i {
+    font-size: 2.5rem;
+    color: #007bff;
+    margin-bottom: 12px;
+}
+
+.upload-area h4 {
+    color: #007bff;
+    margin: 0 0 8px 0;
+    font-size: 1.1rem;
+}
+
+.upload-area p {
+    color: #666;
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.uploaded-files-list {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.uploaded-file {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    margin: 10px 0;
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.file-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.file-icon {
+    font-size: 1.8rem;
+    color: #007bff;
+}
+
+.file-details h5 {
+    margin: 0 0 5px 0;
+    color: #333;
+    font-size: 0.95rem;
+}
+
+.file-details p {
+    margin: 0;
+    color: #666;
+    font-size: 0.85rem;
+}
+
+.file-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-analyze {
+    background: linear-gradient(135deg, #17a2b8, #138496);
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: all 0.3s ease;
+}
+
+.btn-analyze:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+}
+
+.btn-remove {
+    background: #dc3545;
+    color: white;
+    border: none;
+    padding: 6px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.85rem;
+}
+
+.analysis-status {
+    color: #17a2b8;
+    font-size: 0.85rem;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 5px;
+    background: rgba(23, 162, 184, 0.1);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* Medications - Enhanced */
+.medication-categories {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 35px;
+    margin-top: 25px;
+    align-items: start;
+}
+
+.medication-category {
+    background: linear-gradient(135deg, #f8f9fa, #ffffff);
+    border-radius: 12px;
+    padding: 28px;
+    border: 2px solid #e9ecef;
+    border-left: 5px solid #007bff;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    height: auto;
+    min-height: 280px;
+    display: flex;
+    flex-direction: column;
+}
+
+.medication-category::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #007bff, #0056b3);
+}
+
+.medication-category:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,123,255,0.15);
+    border-color: #007bff;
+}
+
+.medication-category h4 {
+    color: #007bff;
+    margin: 0 0 20px 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e9ecef;
+    flex-shrink: 0;
+}
+
+.medication-icon-text {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.medication-category textarea {
+    width: 100%;
+    min-height: 180px;
+    max-width: 100%;
+    padding: 20px 22px;
+    border: 2px solid #e1e8ed;
+    border-radius: 10px;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 1rem;
+    line-height: 1.6;
+    resize: vertical;
+    transition: all 0.3s ease;
+    background: #fafbfc;
+    box-sizing: border-box;
+}
+
+.medication-category textarea:focus {
+    outline: none;
+    border-color: #007bff;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(0,123,255,0.1);
+}
+
+.medication-category textarea::placeholder {
+    color: #6c757d;
+    font-style: italic;
+}
+
+/* Special category styling */
+.medication-category.diabetes {
+    border-left-color: #dc3545;
+}
+
+.medication-category.diabetes h4 {
+    color: #dc3545;
+}
+
+.medication-category.diabetes::before {
+    background: linear-gradient(90deg, #dc3545, #c82333);
+}
+
+.medication-category.bp {
+    border-left-color: #28a745;
+}
+
+.medication-category.bp h4 {
+    color: #28a745;
+}
+
+.medication-category.bp::before {
+    background: linear-gradient(90deg, #28a745, #218838);
+}
+
+.medication-category.asthma {
+    border-left-color: #17a2b8;
+}
+
+.medication-category.asthma h4 {
+    color: #17a2b8;
+}
+
+.medication-category.asthma::before {
+    background: linear-gradient(90deg, #17a2b8, #138496);
+}
+
+.medication-category.heart {
+    border-left-color: #fd7e14;
+}
+
+.medication-category.heart h4 {
+    color: #fd7e14;
+}
+
+.medication-category.heart::before {
+    background: linear-gradient(90deg, #fd7e14, #e8690b);
+}
+
+.medication-category.other {
+    border-left-color: #6f42c1;
+}
+
+.medication-category.other h4 {
+    color: #6f42c1;
+}
+
+.medication-category.other::before {
+    background: linear-gradient(90deg, #6f42c1, #59359a);
+}
+
+/* Form Elements */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+    color: #333;
+    font-size: 0.95rem;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    transition: border-color 0.3s ease;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 0 2px rgba(0,123,255,0.1);
+}
+
+/* AI Questions */
+.ai-question {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 18px;
+    margin: 15px 0;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.ai-question.critical {
+    border-left: 4px solid #dc3545;
+    background: #fff5f5;
+}
+
+.ai-question.high {
+    border-left: 4px solid #ffc107;
+    background: #fffbf0;
+}
+
+.ai-question.medium {
+    border-left: 4px solid #17a2b8;
+    background: #f0f9ff;
+}
+
+.question-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.question-text {
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+}
+
+.abnormal-finding {
+    background: #fff3cd;
+    border: 1px solid #ffeaa7;
+    border-radius: 5px;
+    padding: 8px;
+    margin: 8px 0;
+    font-size: 0.85rem;
+}
+
+/* Insights */
+.insights-container {
+    margin: 15px 0;
+}
+
+.insight-card {
+    background: linear-gradient(135deg, #fff3cd, #d1ecf1);
+    border: 1px solid #ffeaa7;
+    border-radius: 8px;
+    padding: 18px;
+    margin: 12px 0;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.insight-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    border-bottom: 2px solid #007bff;
+    padding-bottom: 8px;
+}
+
+.insight-header h4 {
+    color: #007bff;
+    margin: 0;
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+.confidence-badge {
+    background: #28a745;
+    color: white;
+    padding: 4px 10px;
+    border-radius: 15px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.ai-insight-content {
+    line-height: 1.5;
+    color: #333;
+    font-size: 0.9rem;
+}
+
+.critical-finding {
+    background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+    border-color: #dc3545;
+}
+
+.critical-finding .insight-header h4 {
+    color: #dc3545;
+}
+
+/* Alert Styles */
+.alert {
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 15px;
+    font-size: 0.9rem;
+}
+
+.alert-info {
+    background-color: #e3f2fd;
+    border: 1px solid #90caf9;
+    color: #1565c0;
+}
+
+.alert-danger {
+    background-color: #ffebee;
+    border: 1px solid #ef5350;
+    color: #c62828;
+}
+
+/* Buttons */
+.btn-primary,
+.btn-secondary {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #007bff, #0056b3);
+    color: white;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,123,255,0.3);
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #5a6268;
+    transform: translateY(-1px);
+}
+
+.form-actions {
+    display: flex;
+    gap: 15px;
+    justify-content: flex-end;
+    margin-top: 30px;
+    padding: 25px 30px;
+    background: #f8f9fa;
+    border-radius: 0 0 15px 15px;
+    border-top: 1px solid #e9ecef;
+}
+
+/* Priority Questions Sections */
+#ai-questions-container {
+    position: relative;
+    scroll-margin-top: 20px;
+}
+
+.priority-questions-section {
+    display: none;
+    margin: 20px 0;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 10px;
+    border: 1px solid #e9ecef;
+    min-height: 400px;
+    transition: opacity 0.3s ease-in-out;
+}
+
+.priority-questions-section.active {
+    display: block !important;
+    opacity: 1;
+}
+
+.priority-header {
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #e9ecef;
+    position: sticky;
+    top: 0;
+    background: #f8f9fa;
+    z-index: 10;
+}
+
+.priority-header h4 {
+    margin: 0 0 8px 0;
+    font-size: 1.3rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.priority-header p {
+    margin: 0;
+    color: #666;
+    font-size: 0.95rem;
+}
+
+.questions-list {
+    max-height: none;
+    overflow: visible;
+}
+
+.priority-navigation-buttons {
+    position: sticky;
+    bottom: 0;
+    background: white;
+    padding: 20px;
+    border-top: 2px solid #e9ecef;
+    margin-top: 20px;
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    border-radius: 0 0 10px 10px;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .step-container {
+        padding: 15px;
+    }
+    
+    .section-header {
+        padding: 20px;
+    }
+    
+    .form-section {
+        padding: 20px;
+    }
+    
+    .summary-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .medication-categories {
+        grid-template-columns: 1fr;
+    }
+    
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+        padding: 20px;
+    }
+    
+    .btn-primary,
+    .btn-secondary {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .upload-area {
+        padding: 20px;
+    }
+    
+    .step-header h2 {
+        font-size: 1.8em;
+    }
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let questionsData = [];
+let uploadedFiles = {
+    lab_reports: [],
+    medical_images: [],
+    signal_reports: []
+};
+let currentSection = 1;
+
+// Pagination Functions
+function showSection(sectionNumber) {
+    // Hide all sections
+    for (let i = 1; i <= 2; i++) {
+        const section = document.getElementById(`section-${i}`);
+        if (section) {
+            section.style.display = 'none';
+        }
+    }
+    
+    // Show target section
+    const targetSection = document.getElementById(`section-${sectionNumber}`);
+    if (targetSection) {
+        targetSection.style.display = 'block';
+    }
+    
+    // Update dots
+    document.querySelectorAll('.dot').forEach(dot => {
+        dot.classList.remove('active');
+        const dotSection = parseInt(dot.getAttribute('data-section'));
+        if (dotSection < sectionNumber) {
+            dot.classList.add('completed');
+        } else {
+            dot.classList.remove('completed');
+        }
+    });
+    
+    // Activate current dot
+    const currentDot = document.querySelector(`.dot[data-section="${sectionNumber}"]`);
+    if (currentDot) {
+        currentDot.classList.add('active');
+    }
+    
+    currentSection = sectionNumber;
+    
+    // Scroll to top
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function nextSection() {
+    if (currentSection < 2) {
+        showSection(currentSection + 1);
+    }
+}
+
+function prevSection() {
+    if (currentSection > 1) {
+        showSection(currentSection - 1);
+    }
+}
+
+function submitForm() {
+    console.log('Submit form function called');
+    const form = document.getElementById('clinical-assessment-form');
+    
+    const submitBtn = document.querySelector('.btn-primary');
+    const originalText = submitBtn.innerHTML;
+    
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving Assessment...';
+    submitBtn.disabled = true;
+    
+    // Collect all form data
+    const formData = new FormData(form);
+    
+    // Add AI questions data using the new collectAllAnswers function
+    const allAnswers = collectAllAnswers();
+    Object.keys(allAnswers).forEach(key => {
+        formData.append(key, allAnswers[key]);
+    });
+    
+    // Add uploaded files analysis
+    formData.append('uploaded_files_analysis', JSON.stringify(uploadedFiles));
+    
+    fetch('/save_step4_assessment', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            submitBtn.innerHTML = '<i class="fas fa-check"></i> Assessment Saved!';
+            submitBtn.style.background = 'linear-gradient(135deg, #27ae60, #2ecc71)';
+            
+            setTimeout(() => {
+                window.location.href = '/step5';
+            }, 1500);
+        } else {
+            alert('Error saving assessment: ' + data.error);
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        }
+    })
+    .catch(error => {
+        console.error('Error saving assessment:', error);
+        alert('Error saving assessment: ' + error.message);
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+    });
+}
+
+// Add click handlers for pagination dots
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.dot').forEach(dot => {
+        dot.addEventListener('click', function() {
+            const targetSection = parseInt(this.getAttribute('data-section'));
+            showSection(targetSection);
+        });
+    });
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Step 3 loading started...');
+    
+    // Show overall loading initially
+    document.getElementById('overall-loading').style.display = 'block';
+    
+    // Load everything in parallel for maximum speed
+    Promise.all([
+        loadPatientSummary(),
+        initializeFileUploads()
+    ]).then(() => {
+        console.log('Initial loading complete, generating AI questions...');
+        return generateAIQuestions();
+    }).then(() => {
+        console.log('All loading complete, showing form...');
+        // All loading complete, show the form
+        document.getElementById('overall-loading').style.display = 'none';
+        document.getElementById('clinical-assessment-form').style.display = 'block';
+        
+        // Show patient summary card after loading completes
+        const patientSummaryCard = document.getElementById('patient-summary-card');
+        if (patientSummaryCard) {
+            patientSummaryCard.style.display = 'block';
+        }
+    }).catch(error => {
+        console.error('Loading error:', error);
+        document.getElementById('overall-loading').style.display = 'none';
+        document.body.innerHTML += `
+            <div class="alert alert-danger" style="margin: 20px; padding: 20px; background: #ffebee; border: 1px solid #ef5350; border-radius: 8px;">
+                <h4 style="color: #c62828; margin: 0 0 10px 0;">
+                    <i class="fas fa-exclamation-triangle"></i> Loading Error
+                </h4>
+                <p style="margin: 0 0 15px 0; color: #333;">
+                    Failed to load assessment form: ${error.message || 'Please refresh and try again.'}
+                </p>
+                <button onclick="location.reload()" class="btn btn-primary">
+                    <i class="fas fa-redo"></i> Retry Loading
+                </button>
+            </div>
+        `;
+    });
+    
+    // Initialize form submission - disabled, using direct submitForm() approach
+    // initializeFormSubmission();
+});
+
+function loadPatientSummary() {
+    console.log('Loading patient summary from previous steps...');
+    
+    return fetch('/get_patient_summary', {
+        method: 'GET',
+        headers: { 'Content-Type': 'application/json' }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Update patient summary display
+            document.getElementById('patient-name').textContent = data.patient_name || 'Not provided';
+            document.getElementById('patient-contact').textContent = data.patient_contact || 'Not provided';
+            document.getElementById('emergency-contact').textContent = data.emergency_contact || 'Not set';
+            
+            console.log('Patient summary loaded successfully');
+            return data;
+        } else {
+            throw new Error('Failed to load patient summary');
+        }
+    })
+    .catch(error => {
+        console.error('Error loading patient summary:', error);
+        document.getElementById('patient-name').textContent = 'Error loading';
+        document.getElementById('patient-contact').textContent = 'Error loading';
+        document.getElementById('emergency-contact').textContent = 'Error loading';
+        throw error;
+    });
+}
+
+function initializeFileUploads() {
+    // Initialize Lab Reports upload
+    setupFileUpload('lab-upload-area', 'lab-reports', 'lab-reports-list', 'laboratory');
+    
+    // Initialize Medical Images upload
+    setupFileUpload('medical-images-upload-area', 'medical-images', 'medical-images-list', 'medical_image');
+    
+    // Initialize Signal Reports upload
+    setupFileUpload('signal-reports-upload-area', 'signal-reports', 'signal-reports-list', 'signal');
+    
+    console.log('File uploads initialized successfully');
+    return Promise.resolve();
+}
+
+function setupFileUpload(uploadAreaId, inputId, listId, category) {
+    const uploadArea = document.getElementById(uploadAreaId);
+    const fileInput = document.getElementById(inputId);
+    const filesList = document.getElementById(listId);
+    
+    // Click to upload
+    uploadArea.addEventListener('click', () => fileInput.click());
+    
+    // Drag and drop
+    uploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadArea.classList.add('drag-over');
+    });
+    
+    uploadArea.addEventListener('dragleave', () => {
+        uploadArea.classList.remove('drag-over');
+    });
+    
+    uploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove('drag-over');
+        const files = Array.from(e.dataTransfer.files);
+        handleFiles(files, category, filesList);
+    });
+    
+    // File input change
+    fileInput.addEventListener('change', (e) => {
+        const files = Array.from(e.target.files);
+        handleFiles(files, category, filesList);
+    });
+}
+
+function handleFiles(files, category, filesList) {
+    files.forEach(file => {
+        if (file.size > 15 * 1024 * 1024) { // 15MB limit
+            alert(`File ${file.name} is too large. Maximum size is 15MB.`);
+            return;
+        }
+        
+        const fileId = Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        
+        // Add to uploaded files tracking
+        uploadedFiles[category === 'laboratory' ? 'lab_reports' : 
+                    category === 'medical_image' ? 'medical_images' : 'signal_reports'].push({
+            id: fileId,
+            file: file,
+            category: category,
+            analyzed: false
+        });
+        
+        // Create file display element
+        createFileDisplay(file, fileId, category, filesList);
+        
+        // Automatically analyze the file after upload (using Step 2 approach)
+        setTimeout(() => {
+            analyzeFileAutomaticallyV2(file, fileId, category);
+        }, 500); // Small delay to ensure UI is ready
+    });
+}
+
+function createFileDisplay(file, fileId, category, container) {
+    const fileDiv = document.createElement('div');
+    fileDiv.className = 'uploaded-file';
+    fileDiv.id = `file-${fileId}`;
+    
+    const fileIcon = getFileIcon(file.type);
+    const fileSize = (file.size / 1024 / 1024).toFixed(2);
+    
+    fileDiv.innerHTML = `
+        <div class="file-info">
+            <i class="${fileIcon} file-icon"></i>
+            <div class="file-details">
+                <h5>${file.name}</h5>
+                <p>Size: ${fileSize} MB | Type: ${category}</p>
+            </div>
+        </div>
+        <div class="file-actions">
+            <div class="analysis-status" id="status-${fileId}">
+                <i class="fas fa-spinner fa-spin"></i> Analyzing with AI...
+            </div>
+            <button class="btn-remove" onclick="removeFile('${fileId}', '${category}')">
+                <i class="fas fa-trash"></i>
+            </button>
+        </div>
+    `;
+    
+    container.appendChild(fileDiv);
+}
+
+function getFileIcon(fileType) {
+    if (fileType.includes('pdf')) return 'fas fa-file-pdf';
+    if (fileType.includes('image')) return 'fas fa-file-image';
+    return 'fas fa-file';
+}
+
+function analyzeFile(fileId, category) {
+    const button = document.querySelector(`#file-${fileId} .btn-analyze`);
+    const originalText = button.innerHTML;
+    
+    button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+    button.disabled = true;
+    
+    // Find the file
+    let file = null;
+    const categoryKey = category === 'laboratory' ? 'lab_reports' : 
+                       category === 'medical_image' ? 'medical_images' : 'signal_reports';
+    
+    const fileData = uploadedFiles[categoryKey].find(f => f.id === fileId);
+    if (!fileData) {
+        console.error('File not found for analysis');
+        return;
+    }
+    
+    file = fileData.file;
+    
+    // Convert file to base64
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const base64Data = e.target.result.split(',')[1];
+        
+        // Get report type if applicable
+        const reportType = category === 'medical_image' ? 
+                          document.getElementById('medical_image_type').value : 
+                          category === 'signal' ? 
+                          document.getElementById('signal_report_type').value : '';
+        
+        // Send for AI analysis
+        fetch('/analyze_medical_report', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                file_data: base64Data,
+                file_name: file.name,
+                file_type: file.type,
+                category: category,
+                report_type: reportType
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Mark as analyzed
+                fileData.analyzed = true;
+                fileData.analysis = data.analysis;
+                
+                // Update button
+                button.innerHTML = '<i class="fas fa-check"></i> Analyzed';
+                button.style.background = '#28a745';
+                button.disabled = true;
+                
+                // Display insights
+                displayFileInsights(data.analysis, category, file.name);
+                
+            } else {
+                console.error('Analysis failed:', data.error);
+                button.innerHTML = originalText;
+                button.disabled = false;
+                alert('Analysis failed: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error analyzing file:', error);
+            button.innerHTML = originalText;
+            button.disabled = false;
+            alert('Error analyzing file: ' + error.message);
+        });
+    };
+    
+    reader.readAsDataURL(file);
+}
+
+function analyzeFileAutomatically(fileId, category) {
+    const statusElement = document.getElementById(`status-${fileId}`);
+    if (!statusElement) return;
+    
+    // Find the file
+    let file = null;
+    const categoryKey = category === 'laboratory' ? 'lab_reports' : 
+                       category === 'medical_image' ? 'medical_images' : 'signal_reports';
+    
+    const fileData = uploadedFiles[categoryKey].find(f => f.id === fileId);
+    if (!fileData) {
+        console.error('File not found for analysis');
+        return;
+    }
+    
+    file = fileData.file;
+    
+    // Convert file to base64
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const base64Data = e.target.result.split(',')[1];
+        
+        // Get report type if applicable
+        let reportType = '';
+        const medicalTypeRadio = document.querySelector('input[name="medical_image_type"]:checked');
+        const signalTypeRadio = document.querySelector('input[name="signal_report_type"]:checked');
+        
+        if (category === 'medical_image' && medicalTypeRadio) {
+            reportType = medicalTypeRadio.value;
+        } else if (category === 'signal' && signalTypeRadio) {
+            reportType = signalTypeRadio.value;
+        }
+        
+        // Send for AI analysis
+        fetch('/analyze_medical_report', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                file_data: base64Data,
+                file_name: file.name,
+                file_type: file.type,
+                category: category,
+                report_type: reportType
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Mark as analyzed
+                fileData.analyzed = true;
+                fileData.analysis = data.analysis;
+                
+                // Update status
+                statusElement.innerHTML = '<i class="fas fa-check"></i> Analyzed';
+                statusElement.style.color = '#28a745';
+                
+                // Display insights
+                displayFileInsights(data.analysis, category, file.name);
+                
+            } else {
+                console.error('Analysis failed:', data.error);
+                statusElement.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Analysis failed';
+                statusElement.style.color = '#dc3545';
+            }
+        })
+        .catch(error => {
+            console.error('Error analyzing file:', error);
+            statusElement.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Error occurred';
+            statusElement.style.color = '#dc3545';
+        });
+    };
+    
+    reader.readAsDataURL(file);
+}
+
+async function analyzeFileAutomaticallyV2(file, fileId, category) {
+    const statusElement = document.getElementById(`status-${fileId}`);
+    if (!statusElement) return;
+    
+    // Get report type if applicable
+    let reportType = '';
+    const medicalTypeRadio = document.querySelector('input[name="medical_image_type"]:checked');
+    const signalTypeRadio = document.querySelector('input[name="signal_report_type"]:checked');
+    
+    if (category === 'medical_image' && medicalTypeRadio) {
+        reportType = medicalTypeRadio.value;
+    } else if (category === 'signal' && signalTypeRadio) {
+        reportType = signalTypeRadio.value;
+    }
+    
+    // Create FormData (like Step 2)
+    const formData = new FormData();
+    formData.append('image', file);
+    formData.append('category', category);
+    formData.append('report_type', reportType);
+    
+    try {
+        // Send for AI analysis using Step 2's approach
+        const response = await fetch('/analyze_medical_photo', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            // Find the file data
+            const categoryKey = category === 'laboratory' ? 'lab_reports' : 
+                               category === 'medical_image' ? 'medical_images' : 'signal_reports';
+            const fileData = uploadedFiles[categoryKey].find(f => f.id === fileId);
+            
+            if (fileData) {
+                // Mark as analyzed
+                fileData.analyzed = true;
+                fileData.analysis = result.insights;
+            }
+            
+            // Update status
+            statusElement.innerHTML = '<i class="fas fa-check"></i> Analyzed';
+            statusElement.style.color = '#28a745';
+            
+            // Display insights using Step 2 format
+            displayFileInsightsV2(result.insights, category, file.name);
+            
+        } else {
+            console.error('Analysis failed:', result.error);
+            statusElement.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Analysis failed';
+            statusElement.style.color = '#dc3545';
+        }
+        
+    } catch (error) {
+        console.error('Error analyzing file:', error);
+        statusElement.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Error occurred';
+        statusElement.style.color = '#dc3545';
+    }
+}
+
+function displayFileInsightsV2(insights, category, fileName) {
+    const containerId = category === 'laboratory' ? 'lab-insights' : 
+                       category === 'medical_image' ? 'medical-image-insights' : 'signal-insights';
+    
+    const container = document.getElementById(containerId);
+    
+    const insightCard = document.createElement('div');
+    insightCard.className = 'insight-card';
+    
+    // Handle insights in Step 2 format
+    const generalFindings = insights.general_findings || 'Analysis completed';
+    const specificObservations = insights.specific_observations || [];
+    const recommendations = insights.recommendations || 'No specific recommendations';
+    const concerns = insights.concerns || [];
+    const confidenceLevel = insights.confidence_level || 'Medium';
+    
+    insightCard.innerHTML = `
+        <div class="insight-header">
+            <h4><i class="fas fa-file-medical"></i> ${fileName}</h4>
+            <span class="confidence-badge">Confidence: ${confidenceLevel}</span>
+        </div>
+        <div class="ai-insight-content">
+            <strong>General Findings:</strong>
+            <p>${generalFindings}</p>
+            
+            ${specificObservations.length > 0 ? `
+                <strong>Specific Observations:</strong>
+                <ul>
+                    ${specificObservations.map(obs => `<li>${obs}</li>`).join('')}
+                </ul>
+            ` : ''}
+            
+            <strong>Recommendations:</strong>
+            <p>${recommendations}</p>
+            
+            ${concerns.length > 0 ? `
+                <div class="alert alert-danger mt-3">
+                    <strong>Areas of Concern:</strong>
+                    <ul class="mb-0">
+                        ${concerns.map(concern => `<li>${concern}</li>`).join('')}
+                    </ul>
+                </div>
+            ` : ''}
+        </div>
+    `;
+    
+    container.appendChild(insightCard);
+}
+
+function displayFileInsights(analysis, category, fileName) {
+    const containerId = category === 'laboratory' ? 'lab-insights' : 
+                       category === 'medical_image' ? 'medical-image-insights' : 'signal-insights';
+    
+    const container = document.getElementById(containerId);
+    
+    const insightCard = document.createElement('div');
+    insightCard.className = `insight-card ${analysis.critical ? 'critical-finding' : ''}`;
+    
+    insightCard.innerHTML = `
+        <div class="insight-header">
+            <h4><i class="fas fa-file-medical"></i> ${fileName}</h4>
+            <span class="confidence-badge">Confidence: ${analysis.confidence}%</span>
+        </div>
+        <div class="ai-insight-content">
+            <strong>Analysis Summary:</strong>
+            <p>${analysis.summary}</p>
+            
+            ${analysis.key_findings ? `
+                <strong>Key Findings:</strong>
+                <ul>
+                    ${analysis.key_findings.map(finding => `<li>${finding}</li>`).join('')}
+                </ul>
+            ` : ''}
+            
+            ${analysis.recommendations ? `
+                <strong>Recommendations:</strong>
+                <ul>
+                    ${analysis.recommendations.map(rec => `<li>${rec}</li>`).join('')}
+                </ul>
+            ` : ''}
+            
+            ${analysis.critical_flags ? `
+                <div class="alert alert-danger mt-3">
+                    <strong>Critical Flags:</strong>
+                    <ul class="mb-0">
+                        ${analysis.critical_flags.map(flag => `<li>${flag}</li>`).join('')}
+                    </ul>
+                </div>
+            ` : ''}
+        </div>
+    `;
+    
+    container.appendChild(insightCard);
+}
+
+function removeFile(fileId, category) {
+    if (confirm('Are you sure you want to remove this file?')) {
+        // Remove from tracking
+        const categoryKey = category === 'laboratory' ? 'lab_reports' : 
+                           category === 'medical_image' ? 'medical_images' : 'signal_reports';
+        
+        uploadedFiles[categoryKey] = uploadedFiles[categoryKey].filter(f => f.id !== fileId);
+        
+        // Remove from display
+        const fileElement = document.getElementById(`file-${fileId}`);
+        if (fileElement) {
+            fileElement.remove();
+        }
+    }
+}
+
+function generateAIQuestions() {
+    console.log('Generating AI questions based on patient data...');
+    
+    // Show loading state for AI questions section
+    const loadingQuestions = document.getElementById('loading-questions');
+    const aiQuestionsContainer = document.getElementById('ai-questions-container');
+    
+    if (loadingQuestions) loadingQuestions.style.display = 'block';
+    if (aiQuestionsContainer) aiQuestionsContainer.style.display = 'none';
+    
+    return fetch('/generate_followup_questions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({})
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error(`Server error: ${response.status}`);
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data.success && data.questions && data.questions.length > 0) {
+            questionsData = data.questions;
+            console.log(`AI generated ${data.questions.length} questions successfully`);
+            
+            // Hide loading and show questions
+            if (loadingQuestions) loadingQuestions.style.display = 'none';
+            if (aiQuestionsContainer) {
+                aiQuestionsContainer.style.display = 'block';
+                renderAIQuestions(data.questions);
+            }
+            
+            return data;
+        } else {
+            throw new Error(data.error || 'No questions generated by AI');
+        }
+    })
+    .catch(error => {
+        console.error('Error generating AI questions:', error);
+        
+        // Show error in the AI questions section
+        if (loadingQuestions) loadingQuestions.style.display = 'none';
+        if (aiQuestionsContainer) {
+            aiQuestionsContainer.style.display = 'block';
+            aiQuestionsContainer.innerHTML = `
+                <div class="alert alert-danger">
+                    <h4><i class="fas fa-exclamation-triangle"></i> AI Generation Failed</h4>
+                    <p><strong>Error:</strong> ${error.message}</p>
+                    <p>The AI couldn't generate personalized questions. Please check your internet connection.</p>
+                    <button onclick="retryAIQuestions()" class="btn btn-primary" style="margin-top: 10px;">
+                        <i class="fas fa-redo"></i> Retry AI Generation
+                    </button>
+                </div>
+            `;
+        }
+        
+        throw error;
+    });
+}
+
+function retryAIQuestions() {
+    console.log('Retrying AI question generation...');
+    generateAIQuestions().catch(error => {
+        console.error('Retry failed:', error);
+    });
+}
+
+function renderAIQuestions(questions) {
+    // Group questions by priority
+    const groupedQuestions = {
+        critical: questions.filter(q => q.priority === 'critical' || q.priority === 'high'),
+        medium: questions.filter(q => q.priority === 'medium'),
+        low: questions.filter(q => q.priority === 'low' || !q.priority)
+    };
+    
+    // Update question counts
+    document.getElementById('critical-count').textContent = groupedQuestions.critical.length;
+    document.getElementById('medium-count').textContent = groupedQuestions.medium.length;
+    document.getElementById('low-count').textContent = groupedQuestions.low.length;
+    
+    // Render questions for each priority
+    renderQuestionsForPriority('critical', groupedQuestions.critical);
+    renderQuestionsForPriority('medium', groupedQuestions.medium);
+    renderQuestionsForPriority('low', groupedQuestions.low);
+    
+    // Initialize priority navigation
+    initializePriorityNavigation();
+}
+
+function renderQuestionsForPriority(priority, questions) {
+    const container = document.getElementById(`${priority}-questions-list`);
+    container.innerHTML = '';
+    
+    questions.forEach((question, index) => {
+        const questionDiv = document.createElement('div');
+        questionDiv.className = `ai-question ${priority}`;
+        
+        let priorityIcon = '';
+        if (priority === 'critical') {
+            priorityIcon = '<i class="fas fa-exclamation-triangle text-danger"></i>';
+        } else if (priority === 'medium') {
+            priorityIcon = '<i class="fas fa-exclamation-circle text-warning"></i>';
+        } else {
+            priorityIcon = '<i class="fas fa-info-circle text-info"></i>';
+        }
+        
+        let inputHtml = '';
+        const questionId = `ai_question_${priority}_${index}`;
+        
+        switch (question.type) {
+            case 'text':
+                inputHtml = `<textarea id="${questionId}" name="${questionId}" rows="3" placeholder="Please provide details..."></textarea>`;
+                break;
+            case 'select':
+                inputHtml = `
+                    <select id="${questionId}" name="${questionId}">
+                        <option value="">Select an option</option>
+                        ${question.options.map(option => `<option value="${option}">${option}</option>`).join('')}
+                    </select>
+                `;
+                break;
+            case 'radio':
+                inputHtml = '<div class="radio-group">' + question.options.map(option => `
+                    <label class="radio-option">
+                        <input type="radio" name="${questionId}" value="${option}">
+                        <span class="radio-custom"></span>
+                        <span class="radio-text">${option}</span>
+                    </label>
+                `).join('') + '</div>';
+                break;
+            default:
+                inputHtml = `<input type="text" id="${questionId}" name="${questionId}" placeholder="Your answer...">`;
+        }
+        
+        questionDiv.innerHTML = `
+            <div class="question-header">
+                ${priorityIcon}
+                <span class="priority-text">${priority} priority</span>
+            </div>
+            <div class="question-text">${question.question}</div>
+            ${question.abnormal_finding ? `
+                <div class="abnormal-finding">
+                    <strong>⚠️ Abnormal Finding:</strong> ${question.abnormal_finding}
+                    ${question.normal_range ? `<br><strong>Normal Range:</strong> ${question.normal_range}` : ''}
+                </div>
+            ` : ''}
+            <div class="question-input">
+                ${inputHtml}
+            </div>
+            ${question.reasoning ? `<p class="question-reasoning"><em>Why we're asking: ${question.reasoning}</em></p>` : ''}
+        `;
+        
+        container.appendChild(questionDiv);
+    });
+}
+
+// Priority navigation functions
+let currentPriority = 'critical';
+let completedPriorities = new Set();
+
+function initializePriorityNavigation() {
+    // Start with critical priority
+    showPriorityQuestions('critical');
+    updateProgressBar();
+    updateNavigationButtons();
+}
+
+function showPriorityQuestions(priority) {
+    // Store current scroll position of the questions container
+    const questionsContainer = document.getElementById('ai-questions-container');
+    const currentScrollTop = questionsContainer ? questionsContainer.scrollTop : 0;
+    
+    // Hide all priority sections
+    document.querySelectorAll('.priority-questions-section').forEach(section => {
+        section.classList.remove('active');
+    });
+    
+    // Remove active class from all tabs
+    document.querySelectorAll('.priority-tab').forEach(tab => {
+        tab.classList.remove('active');
+    });
+    
+    // Show selected priority section
+    const section = document.getElementById(`${priority}-questions`);
+    if (section) {
+        section.classList.add('active');
+    }
+    
+    // Add active class to selected tab
+    const tab = document.querySelector(`[onclick="showPriorityQuestions('${priority}')"]`);
+    if (tab) {
+        tab.classList.add('active');
+    }
+    
+    // Update progress text
+    const currentPriorityText = document.getElementById('current-priority-text');
+    const progressText = document.getElementById('progress-text');
+    
+    if (currentPriorityText) {
+        if (priority === 'critical') {
+            currentPriorityText.textContent = 'High Priority Questions';
+        } else if (priority === 'medium') {
+            currentPriorityText.textContent = 'Medium Priority Questions';
+        } else {
+            currentPriorityText.textContent = 'Low Priority Questions';
+        }
+    }
+    
+    if (progressText) {
+        const sectionNumber = priority === 'critical' ? 1 : priority === 'medium' ? 2 : 3;
+        progressText.textContent = `${sectionNumber} of 3 sections`;
+    }
+    
+    currentPriority = priority;
+    updateNavigationButtons();
+    
+    // Maintain scroll position or smoothly scroll to questions area
+    setTimeout(() => {
+        if (questionsContainer) {
+            // If we're already in the questions area, maintain position
+            if (window.scrollY > questionsContainer.offsetTop - 100) {
+                questionsContainer.scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'start',
+                    inline: 'nearest'
+                });
+            }
+        }
+    }, 50);
+}
+
+function nextPriority() {
+    // Mark current priority as completed
+    completedPriorities.add(currentPriority);
+    
+    // Determine next priority
+    if (currentPriority === 'critical') {
+        showPriorityQuestions('medium');
+    } else if (currentPriority === 'medium') {
+        showPriorityQuestions('low');
+    } else {
+        // All priorities completed
+        completeQuestions();
+    }
+    
+    updateProgressBar();
+}
+
+function previousPriority() {
+    if (currentPriority === 'medium') {
+        showPriorityQuestions('critical');
+    } else if (currentPriority === 'low') {
+        showPriorityQuestions('medium');
+    }
+    
+    updateProgressBar();
+}
+
+function updateNavigationButtons() {
+    const prevBtn = document.getElementById('prev-priority-btn');
+    const nextBtn = document.getElementById('next-priority-btn');
+    const completeBtn = document.getElementById('complete-questions-btn');
+    
+    // Previous button visibility
+    if (prevBtn) {
+        prevBtn.style.display = currentPriority === 'critical' ? 'none' : 'inline-block';
+    }
+    
+    // Next/Complete button text and visibility
+    if (nextBtn && completeBtn) {
+        if (currentPriority === 'low') {
+            nextBtn.style.display = 'none';
+            completeBtn.style.display = 'inline-block';
+        } else {
+            nextBtn.style.display = 'inline-block';
+            completeBtn.style.display = 'none';
+            
+            if (currentPriority === 'critical') {
+                nextBtn.textContent = 'Proceed to Medium Priority';
+            } else if (currentPriority === 'medium') {
+                nextBtn.textContent = 'Proceed to Low Priority';
+            }
+        }
+    }
+}
+
+function updateProgressBar() {
+    let progress = 0;
+    if (completedPriorities.has('critical') || currentPriority !== 'critical') progress += 33;
+    if (completedPriorities.has('medium') || currentPriority === 'low') progress += 33;
+    if (completedPriorities.has('low')) progress += 34;
+    
+    const progressBar = document.getElementById('priority-progress-fill');
+    if (progressBar) {
+        progressBar.style.width = `${progress}%`;
+    }
+    
+    const progressText = document.getElementById('progress-text');
+    if (progressText) {
+        const completedCount = completedPriorities.size;
+        const currentSection = currentPriority === 'critical' ? 1 : currentPriority === 'medium' ? 2 : 3;
+        progressText.textContent = `${currentSection} of 3 sections`;
+    }
+}
+
+function completeQuestions() {
+    // Mark all as completed
+    completedPriorities.add('critical');
+    completedPriorities.add('medium');
+    completedPriorities.add('low');
+    updateProgressBar();
+    
+    // Show completion message or proceed to next step
+    alert('All priority questions completed! Ready to proceed to the next step.');
+    
+    // Enable next step button if available
+    const nextStepBtn = document.getElementById('next-step-btn');
+    if (nextStepBtn) {
+        nextStepBtn.disabled = false;
+        nextStepBtn.classList.remove('disabled');
+    }
+}
+
+function collectAllAnswers() {
+    const answers = {};
+    
+    // Collect answers from all priority sections
+    ['critical', 'medium', 'low'].forEach(priority => {
+        const section = document.getElementById(`${priority}-questions-list`);
+        if (section) {
+            const inputs = section.querySelectorAll('input, textarea, select');
+            inputs.forEach(input => {
+                if (input.type === 'radio') {
+                    if (input.checked) {
+                        answers[input.name] = input.value;
+                    }
+                } else {
+                    answers[input.name] = input.value;
+                }
+            });
+        }
+    });
+    
+    return answers;
+}
+
+function initializeFormSubmission() {
+    const form = document.getElementById('clinical-assessment-form');
+    
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const submitBtn = form.querySelector('.btn-primary');
+        const originalText = submitBtn.innerHTML;
+        
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving Assessment...';
+        submitBtn.disabled = true;
+        
+        // Collect all form data
+        const formData = new FormData(form);
+        
+        // Add AI questions data using the new collectAllAnswers function
+        const allAnswers = collectAllAnswers();
+        Object.keys(allAnswers).forEach(key => {
+            formData.append(key, allAnswers[key]);
+        });
+        
+        // Add uploaded files analysis
+        formData.append('uploaded_files_analysis', JSON.stringify(uploadedFiles));
+        
+        fetch('/save_step4_assessment', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                submitBtn.innerHTML = '<i class="fas fa-check"></i> Assessment Saved!';
+                submitBtn.style.background = 'linear-gradient(135deg, #27ae60, #2ecc71)';
+                
+                setTimeout(() => {
+                    window.location.href = '/step4';
+                }, 1500);
+            } else {
+                alert('Error saving assessment: ' + data.error);
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        })
+        .catch(error => {
+            console.error('Error saving assessment:', error);
+            alert('Error saving assessment: ' + error.message);
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        });
+    });
+}
+</script>
+{% endblock %}
+            
+            // Show vital analysis if available
+            if (data.vital_analysis) {
+                showVitalAnalysis(data.vital_analysis, data.critical_flags);
+            }
+            
+            renderQuestions(data.questions);
+            showQuestionsForm();
+        } else {
+            console.error('LLM API Error:', data.error);
+            showErrorState(`LLM Analysis Failed: ${data.error || 'Unknown error'}`);
+        }
+    })
+    .catch(error => {
+        console.error('Network/API Error:', error);
+        showErrorState(`API Connection Error: ${error.message}. Please check your internet connection and try again.`);
+    });
+}
+
+function renderQuestions(questions) {
+    const container = document.getElementById('questions-list');
+    container.innerHTML = '';
+    
+    questions.forEach((question, index) => {
+        const questionDiv = document.createElement('div');
+        questionDiv.className = 'form-section';
+        
+        let priorityIcon = '';
+        let priorityClass = '';
+        if (question.priority === 'critical') {
+            priorityIcon = '<i class="fas fa-exclamation-triangle text-danger"></i> ';
+            priorityClass = 'critical-question';
+        } else if (question.priority === 'high') {
+            priorityIcon = '<i class="fas fa-exclamation-circle text-danger"></i> ';
+            priorityClass = 'high-question';
+        } else if (question.priority === 'medium') {
+            priorityIcon = '<i class="fas fa-info-circle text-warning"></i> ';
+            priorityClass = 'medium-question';
+        }
+        
+        let inputHtml = '';
+        const questionId = `question_${index}`;
+        
+        switch (question.type) {
+            case 'dropdown':
+                inputHtml = `
+                    <select id="${questionId}" name="${questionId}" required>
+                        <option value="">Select an option</option>
+                        ${question.options.map(option => `<option value="${option}">${option}</option>`).join('')}
+                    </select>
+                `;
+                break;
+                
+            case 'scale':
+                inputHtml = `
+                    <div class="scale-container">
+                        <div class="scale-labels">
+                            <span>${question.scale_label_min || question.scale_min}</span>
+                            <span>${question.scale_label_max || question.scale_max}</span>
+                        </div>
+                        <input type="range" id="${questionId}" name="${questionId}" 
+                               min="${question.scale_min}" max="${question.scale_max}" 
+                               value="${Math.floor((question.scale_min + question.scale_max) / 2)}" 
+                               class="scale-input" required>
+                        <div class="scale-value">
+                            Value: <span id="${questionId}_value">${Math.floor((question.scale_min + question.scale_max) / 2)}</span>
+                        </div>
+                    </div>
+                `;
+                break;
+                
+            case 'number':
+                inputHtml = `
+                    <input type="number" id="${questionId}" name="${questionId}" 
+                           ${question.min ? `min="${question.min}"` : ''} 
+                           ${question.max ? `max="${question.max}"` : ''} 
+                           ${question.unit ? `placeholder="Enter value in ${question.unit}"` : ''} 
+                           required>
+                    ${question.unit ? `<small class="form-note">Unit: ${question.unit}</small>` : ''}
+                `;
+                break;
+                
+            case 'date':
+                inputHtml = `
+                    <input type="date" id="${questionId}" name="${questionId}" required>
+                `;
+                break;
+                
+            default: // text
+                inputHtml = `
+                    <textarea id="${questionId}" name="${questionId}" rows="3" 
+                              placeholder="Please provide details..." required></textarea>
+                `;
+        }
+        
+        
+        let questionInfo = '';
+        if (question.abnormal_value && question.normal_range) {
+            questionInfo = `
+                <div class="question-context" style="margin-top: 5px;">
+                    <small class="text-muted">
+                        <strong>Your value:</strong> ${question.abnormal_value} | 
+                        <strong>Normal range:</strong> ${question.normal_range}
+                    </small>
+                </div>
+            `;
+        }
+        
+        questionDiv.innerHTML = `
+            <div class="form-group">
+                <label for="${questionId}" class="${priorityClass}">
+                    ${priorityIcon}${question.question}
+                    ${question.priority === 'high' || question.priority === 'critical' ? ' <span class="required-indicator">*</span>' : ''}
+                </label>
+                ${questionInfo}
+                ${question.reasoning ? `<p class="question-reasoning" style="font-style: italic; color: #666; margin: 5px 0;"><small>${question.reasoning}</small></p>` : ''}
+                ${inputHtml}
+            </div>
+        `;
+        
+        container.appendChild(questionDiv);
+        
+        // Add event listener for scale inputs
+        if (question.type === 'scale') {
+            const rangeInput = document.getElementById(questionId);
+            const valueDisplay = document.getElementById(`${questionId}_value`);
+            rangeInput.addEventListener('input', function() {
+                valueDisplay.textContent = this.value;
+            });
+        }
+    });
+}
+
+function showVitalAnalysis(vitalAnalysis, criticalFlags) {
+    // Create vital analysis display
+    const questionsIntro = document.querySelector('.questions-intro');
+    
+    // Remove existing analysis if present
+    const existingAnalysis = document.querySelector('.vital-analysis');
+    if (existingAnalysis) {
+        existingAnalysis.remove();
+    }
+    
+    if (vitalAnalysis && (vitalAnalysis.abnormal_findings?.length > 0 || criticalFlags?.length > 0)) {
+        const analysisDiv = document.createElement('div');
+        analysisDiv.className = 'vital-analysis alert';
+        
+        let analysisHtml = '';
+        
+        // Critical flags first
+        if (criticalFlags && criticalFlags.length > 0) {
+            analysisHtml += `
+                <div class="critical-alerts">
+                    <h4><i class="fas fa-exclamation-triangle text-danger"></i> Critical Findings</h4>
+                    <ul class="critical-list">
+                        ${criticalFlags.map(flag => `<li class="text-danger"><strong>${flag}</strong></li>`).join('')}
+                    </ul>
+                </div>
+            `;
+        }
+        
+        // Abnormal findings
+        if (vitalAnalysis.abnormal_findings && vitalAnalysis.abnormal_findings.length > 0) {
+            analysisHtml += `
+                <div class="abnormal-findings">
+                    <h4><i class="fas fa-chart-line text-warning"></i> Abnormal Vital Signs Detected</h4>
+                    <ul class="findings-list">
+                        ${vitalAnalysis.abnormal_findings.map(finding => `<li class="text-warning">${finding}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+        }
+        
+        // Immediate concerns
+        if (vitalAnalysis.immediate_concerns && vitalAnalysis.immediate_concerns.length > 0) {
+            analysisHtml += `
+                <div class="immediate-concerns">
+                    <h4><i class="fas fa-urgent text-danger"></i> Immediate Concerns</h4>
+                    <ul class="concerns-list">
+                        ${vitalAnalysis.immediate_concerns.map(concern => `<li class="text-danger">${concern}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+        }
+        
+        analysisDiv.innerHTML = `
+            <div class="analysis-header">
+                <h3><i class="fas fa-stethoscope"></i> Vital Signs Analysis</h3>
+                <p>Based on your vital signs, we've identified some areas that need follow-up:</p>
+            </div>
+            ${analysisHtml}
+        `;
+        
+        // Add CSS classes for styling
+        if (criticalFlags && criticalFlags.length > 0) {
+            analysisDiv.classList.add('alert-danger');
+        } else {
+            analysisDiv.classList.add('alert-warning');
+        }
+        
+        questionsIntro.appendChild(analysisDiv);
+    }
+}
+
+function showLoadingState() {
+    const loadingQuestions = document.getElementById('loading-questions');
+    const questionsContainer = document.getElementById('questions-container');
+    const errorContainer = document.getElementById('error-container');
+    
+    if (loadingQuestions) loadingQuestions.style.display = 'block';
+    if (questionsContainer) questionsContainer.style.display = 'none';
+    if (errorContainer) errorContainer.style.display = 'none';
+}
+
+function showQuestionsForm() {
+    const loadingQuestions = document.getElementById('loading-questions');
+    const questionsContainer = document.getElementById('questions-container');
+    const errorContainer = document.getElementById('error-container');
+    
+    if (loadingQuestions) loadingQuestions.style.display = 'none';
+    if (questionsContainer) questionsContainer.style.display = 'block';
+    if (errorContainer) errorContainer.style.display = 'none';
+}
+
+function showErrorState(errorMessage = 'Unable to generate questions. Please try refreshing the page or contact support.') {
+    const loadingQuestions = document.getElementById('loading-questions');
+    const questionsContainer = document.getElementById('questions-container');
+    const errorContainer = document.getElementById('error-container');
+    
+    if (loadingQuestions) loadingQuestions.style.display = 'none';
+    if (questionsContainer) questionsContainer.style.display = 'none';
+    if (errorContainer) {
+        errorContainer.style.display = 'block';
+        
+        // Update error message
+        const errorAlert = errorContainer.querySelector('.alert-danger');
+        if (errorAlert) {
+            errorAlert.innerHTML = `
+                <i class="fas fa-exclamation-triangle"></i>
+                <strong>Error:</strong> ${errorMessage}
+                <br><br>
+                <button class="btn-primary" onclick="generateQuestions()">Try Again</button>
+            `;
+        }
+    }
+}
+
+// Form submission
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('followup-form');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Collect all answers
+            const answers = {};
+            questionsData.forEach((question, index) => {
+                const questionId = `question_${index}`;
+                const input = document.getElementById(questionId);
+                if (input) {
+                    answers[questionId] = {
+                        question: question.question,
+                        answer: input.value,
+                        type: question.type,
+                        priority: question.priority
+                    };
+                }
+            });
+            
+            // Show loading
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving Answers...';
+            submitBtn.disabled = true;
+            
+            fetch('/save_followup_answers', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(answers)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.href = '/step4';
+                } else {
+                    alert('Error saving answers. Please try again.');
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error: ' + error.message);
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            });
+        });
+    }
+});
+</script>
+
+<style>
+.loading-container {
+    text-align: center;
+    padding: 3rem 0;
+}
+
+.loading-content h3 {
+    margin: 1rem 0 0.5rem 0;
+    color: #2c3e50;
+}
+
+.loading-content p {
+    color: #7f8c8d;
+    font-size: 0.95rem;
+}
+
+.questions-intro {
+    margin-bottom: 2rem;
+}
+
+.alert {
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+}
+
+.alert-info {
+    background-color: #e3f2fd;
+    border: 1px solid #90caf9;
+    color: #1565c0;
+}
+
+.alert-danger {
+    background-color: #ffebee;
+    border: 1px solid #ef5350;
+    color: #c62828;
+}
+
+.scale-container {
+    margin-top: 0.5rem;
+}
+
+.scale-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+    color: #666;
+}
+
+.scale-input {
+    width: 100%;
+    margin: 0.5rem 0;
+}
+
+.scale-value {
+    text-align: center;
+    margin-top: 0.5rem;
+    font-weight: bold;
+    color: #2c3e50;
+}
+
+.required-indicator {
+    color: #e74c3c;
+    font-weight: bold;
+}
+
+.text-danger {
+    color: #e74c3c !important;
+}
+
+.text-warning {
+    color: #f39c12 !important;
+}
+
+.form-note {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.85rem;
+    color: #6c757d;
+}
+</style>

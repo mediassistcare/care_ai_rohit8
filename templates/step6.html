@@ -1,0 +1,1051 @@
+{% extends "base.html" %}
+
+{% block title %}Detailed Analysis - Care Diagnostics{% endblock %}
+
+{% block content %}
+<div class="step-container">
+    <div class="step-header">
+        <h2><i class="fas fa-search-plus"></i> Step 5: Detailed Symptom Analysis</h2>
+        <p>Comprehensive AI analysis of your symptoms with personalized questions and medical correlations</p>
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: 83.33%"></div>
+        </div>
+    </div>
+
+    <div class="analysis-container">
+        <!-- Loading State -->
+        <div class="analysis-status" id="analysis-status">
+            <div class="status-message">
+                <i class="fas fa-brain fa-spin fa-2x"></i>
+                <h3>Performing Detailed Analysis</h3>
+                <p>Our AI is analyzing your symptoms, correlating with your vitals, and generating personalized questions...</p>
+            </div>
+        </div>
+
+        <!-- Analysis Results -->
+        <div class="analysis-results" id="analysis-results" style="display: none;">
+            
+            <!-- Feature-Label Matrix Section -->
+            <div class="analysis-section">
+                <h3><i class="fas fa-project-diagram"></i> Feature-Label Correlation Matrix</h3>
+                <p class="section-description">Relationships between clinical features and medical conditions</p>
+                <div id="feature-matrix"></div>
+            </div>
+
+            <!-- Correlated Labels Section -->
+            <div class="analysis-section">
+                <h3><i class="fas fa-link"></i> Symptom Correlations</h3>
+                <p class="section-description">How your symptoms relate to each other (e.g., fever-vomiting connections)</p>
+                <div id="correlated-labels"></div>
+            </div>
+
+            <!-- Medical Imaging Recommendations -->
+            <div class="analysis-section">
+                <h3><i class="fas fa-images"></i> Recommended Medical Tests & Imaging</h3>
+                <p class="section-description">Upload past test results or imaging that might be relevant</p>
+                <div id="medical-imaging"></div>
+            </div>
+
+            <!-- Correlated Questions Section -->
+            <div class="analysis-section">
+                <h3><i class="fas fa-question-circle"></i> Personalized Diagnostic Questions</h3>
+                <p class="section-description">Answer these targeted questions to help refine your diagnosis</p>
+                <div id="correlated-questions"></div>
+                
+                <div class="questions-progress" id="questions-progress" style="display: none;">
+                    <div class="progress-header">
+                        <span>Progress: <span id="answered-count">0</span> of <span id="total-questions">0</span> questions answered</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="questions-actions" id="questions-actions" style="display: none;">
+                    <button type="button" class="btn-secondary" onclick="skipQuestions()">
+                        Skip Questions
+                    </button>
+                    <button type="button" class="btn-primary" id="submit-responses" onclick="submitResponses()" disabled>
+                        Submit Responses <i class="fas fa-check"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigation Actions -->
+            <div class="navigation-actions" id="navigation-actions" style="display: none;">
+                <button type="button" class="btn-secondary" onclick="window.location.href='/step4'">
+                    <i class="fas fa-arrow-left"></i> Back to Symptoms
+                </button>
+                <button type="button" class="btn-primary" onclick="completeAnalysis()" id="complete-analysis">
+                    Complete Analysis <i class="fas fa-check"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentAnalysis = null;
+let questionResponses = {};
+let totalQuestions = 0;
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Start detailed analysis immediately when page loads
+    performDetailedAnalysis();
+});
+
+function performDetailedAnalysis() {
+    fetch('/analyze_complaints', {
+        method: 'POST'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            currentAnalysis = data.analysis;
+            displayAnalysisResults(data.analysis);
+        } else {
+            showError(data.error || 'Failed to perform analysis');
+        }
+    })
+    .catch(error => {
+        showError('Error: ' + error.message);
+    });
+}
+
+function displayAnalysisResults(analysis) {
+    const analysisStatus = document.getElementById('analysis-status');
+    const analysisResults = document.getElementById('analysis-results');
+    
+    analysisStatus.style.display = 'none';
+    analysisResults.style.display = 'block';
+    
+    // Display feature-label matrix
+    displayFeatureMatrix(analysis.feature_label_matrix || []);
+    
+    // Display correlated labels
+    displayCorrelatedLabels(analysis.correlated_labels || []);
+    
+    // Display medical imaging recommendations
+    displayMedicalImaging(analysis.medical_imaging_recommendations || []);
+    
+    // Display correlated questions
+    displayCorrelatedQuestions(analysis.correlated_questions || []);
+}
+
+function displayFeatureMatrix(matrix) {
+    const container = document.getElementById('feature-matrix');
+    
+    if (matrix.length === 0) {
+        container.innerHTML = '<p class="no-data">No feature correlations identified.</p>';
+        return;
+    }
+    
+    let html = '<div class="matrix-grid">';
+    matrix.forEach(item => {
+        html += `
+            <div class="matrix-item">
+                <div class="matrix-header">
+                    <span class="feature-name">${item.feature}</span>
+                    <span class="strength-badge strength-${item.strength}">${item.strength}</span>
+                </div>
+                <div class="associated-labels">
+                    <strong>Associated with:</strong> ${item.associated_labels.join(', ')}
+                </div>
+                <div class="diagnostic-value">
+                    <strong>Diagnostic Value:</strong> ${item.diagnostic_value}
+                </div>
+            </div>
+        `;
+    });
+    html += '</div>';
+    container.innerHTML = html;
+}
+
+function displayCorrelatedLabels(correlations) {
+    const container = document.getElementById('correlated-labels');
+    
+    if (correlations.length === 0) {
+        container.innerHTML = '<p class="no-data">No symptom correlations identified.</p>';
+        return;
+    }
+    
+    let html = '<div class="correlations-grid">';
+    correlations.forEach(correlation => {
+        html += `
+            <div class="correlation-card">
+                <div class="correlation-header">
+                    <span class="symptom-pair">${correlation.primary_label} ↔ ${correlation.correlated_label}</span>
+                    <span class="correlation-type">${correlation.correlation_type.replace('_', ' ')}</span>
+                </div>
+                <div class="correlation-details">
+                    <p><strong>Clinical Significance:</strong> ${correlation.clinical_significance}</p>
+                    <p><strong>Example:</strong> ${correlation.example}</p>
+                </div>
+            </div>
+        `;
+    });
+    html += '</div>';
+    container.innerHTML = html;
+}
+
+function displayMedicalImaging(imaging) {
+    const container = document.getElementById('medical-imaging');
+    
+    if (imaging.length === 0) {
+        container.innerHTML = '<p class="no-data">No specific medical tests recommended at this time.</p>';
+        return;
+    }
+    
+    let html = '<div class="imaging-grid">';
+    imaging.forEach((item, index) => {
+        html += `
+            <div class="imaging-card">
+                <div class="imaging-header">
+                    <i class="fas fa-file-medical"></i>
+                    <span class="imaging-type">${item.imaging_type}</span>
+                    <span class="urgency-badge urgency-${item.urgency}">${item.urgency}</span>
+                </div>
+                <div class="imaging-details">
+                    <p><strong>Reason:</strong> ${item.reason}</p>
+                    <p><strong>Target Symptoms:</strong> ${item.target_labels.join(', ')}</p>
+                </div>
+                ${item.uploadable ? `
+                    <div class="upload-section">
+                        <input type="file" id="file-${index}" accept="image/*,.pdf" style="display: none;" onchange="handleImageUpload(${index}, '${item.imaging_type}')">
+                        <button type="button" class="btn-upload" onclick="document.getElementById('file-${index}').click()">
+                            <i class="fas fa-upload"></i> Upload ${item.imaging_type}
+                        </button>
+                    </div>
+                ` : ''}
+            </div>
+        `;
+    });
+    html += '</div>';
+    container.innerHTML = html;
+}
+
+function displayCorrelatedQuestions(questions) {
+    const container = document.getElementById('correlated-questions');
+    
+    if (questions.length === 0) {
+        container.innerHTML = '<p class="no-data">No additional questions needed.</p>';
+        showNavigationActions();
+        return;
+    }
+    
+    totalQuestions = questions.length;
+    document.getElementById('total-questions').textContent = totalQuestions;
+    
+    let html = '<div class="questions-container">';
+    questions.forEach((question, index) => {
+        html += `
+            <div class="question-card">
+                <div class="question-header">
+                    <div class="question-number">${index + 1}</div>
+                    <div class="question-content">
+                        <div class="question-text">${question.question}</div>
+                        <div class="question-purpose">
+                            <i class="fas fa-lightbulb"></i> ${question.purpose}
+                        </div>
+                        <div class="question-category">
+                            <span class="category-badge category-${question.category}">${question.category.replace('_', ' ')}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="answer-options" id="options-${index}">
+        `;
+        question.options.forEach((option, optIndex) => {
+            html += `
+                <label class="answer-option">
+                    <input type="radio" name="question-${index}" value="${option.value}" 
+                           onchange="recordAnswer(${index}, '${option.value}', '${option.text}', '${option.clinical_significance}')">
+                    <div class="option-content">
+                        <div class="option-text">${option.text}</div>
+                        <div class="option-significance">${option.clinical_significance}</div>
+                    </div>
+                </label>
+            `;
+        });
+        html += `
+                </div>
+            </div>
+        `;
+    });
+    html += '</div>';
+    
+    container.innerHTML = html;
+    
+    // Show progress and actions
+    document.getElementById('questions-progress').style.display = 'block';
+    document.getElementById('questions-actions').style.display = 'flex';
+}
+
+function recordAnswer(questionIndex, value, text, significance) {
+    questionResponses[questionIndex] = {
+        question: currentAnalysis.correlated_questions[questionIndex].question,
+        answer_value: value,
+        answer_text: text,
+        clinical_significance: significance,
+        timestamp: new Date().toISOString()
+    };
+    
+    updateProgress();
+}
+
+function updateProgress() {
+    const answeredQuestions = Object.keys(questionResponses).length;
+    const progressPercent = (answeredQuestions / totalQuestions) * 100;
+    
+    document.getElementById('answered-count').textContent = answeredQuestions;
+    document.getElementById('progress-fill').style.width = progressPercent + '%';
+    
+    const submitButton = document.getElementById('submit-responses');
+    if (answeredQuestions === totalQuestions) {
+        submitButton.disabled = false;
+        submitButton.innerHTML = 'Submit Responses <i class="fas fa-check"></i>';
+    } else {
+        submitButton.innerHTML = `Answer All Questions (${answeredQuestions}/${totalQuestions})`;
+    }
+}
+
+function submitResponses() {
+    console.log('submitResponses called, questionResponses:', questionResponses);
+    
+    fetch('/save_question_responses', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            responses: questionResponses
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        console.log('Save responses result:', data);
+        if (data.success) {
+            showResponsesSubmitted();
+            // Auto-redirect to step 7 after 2 seconds
+            setTimeout(() => {
+                window.location.href = '/step7';
+            }, 2000);
+        } else {
+            alert('Error saving responses: ' + data.error);
+            console.error('Save responses error:', data);
+        }
+    })
+    .catch(error => {
+        console.error('Network error:', error);
+        alert('Error: ' + error.message);
+    });
+}
+
+function skipQuestions() {
+    const confirmed = confirm('Are you sure you want to skip these questions? Answering them helps improve diagnostic accuracy.');
+    if (confirmed) {
+        showQuestionsSkipped();
+        // Auto-redirect to step 7 after 2 seconds
+        setTimeout(() => {
+            window.location.href = '/step7';
+        }, 2000);
+    }
+}
+
+function showResponsesSubmitted() {
+    const container = document.getElementById('correlated-questions');
+    container.innerHTML = `
+        <div class="responses-submitted">
+            <div class="success-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h4>Responses Submitted Successfully</h4>
+            <p>Thank you for providing detailed information. Your responses will enhance diagnostic accuracy.</p>
+            <p class="redirect-message">
+                <i class="fas fa-arrow-right"></i> 
+                Proceeding to final diagnosis and ICD codes in 2 seconds...
+            </p>
+        </div>
+    `;
+    document.getElementById('questions-progress').style.display = 'none';
+    document.getElementById('questions-actions').style.display = 'none';
+}
+
+function showQuestionsSkipped() {
+    const container = document.getElementById('correlated-questions');
+    container.innerHTML = `
+        <div class="questions-skipped">
+            <div class="skip-icon">
+                <i class="fas fa-forward"></i>
+            </div>
+            <h4>Questions Skipped</h4>
+            <p>Analysis will proceed based on your current symptom information.</p>
+            <p class="redirect-message">
+                <i class="fas fa-arrow-right"></i> 
+                Proceeding to final diagnosis and ICD codes in 2 seconds...
+            </p>
+        </div>
+    `;
+    document.getElementById('questions-progress').style.display = 'none';
+    document.getElementById('questions-actions').style.display = 'none';
+}
+
+function showNavigationActions() {
+    document.getElementById('navigation-actions').style.display = 'flex';
+}
+
+function handleImageUpload(index, imageType) {
+    const fileInput = document.getElementById(`file-${index}`);
+    const file = fileInput.files[0];
+    
+    if (!file) return;
+    
+    const formData = new FormData();
+    formData.append('medical_image', file);
+    formData.append('image_type', imageType);
+    formData.append('description', `Uploaded ${imageType} for symptom analysis`);
+    
+    fetch('/upload_medical_image', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Medical image uploaded successfully!');
+        } else {
+            alert('Upload failed: ' + data.error);
+        }
+    })
+    .catch(error => {
+        alert('Upload error: ' + error.message);
+    });
+}
+
+function completeAnalysis() {
+    window.location.href = '/step7';
+}
+
+function showError(message) {
+    document.getElementById('analysis-status').innerHTML = `
+        <div class="status-message error">
+            <i class="fas fa-exclamation-triangle"></i>
+            <h3>Analysis Error</h3>
+            <p>${message}</p>
+            <button type="button" class="btn-primary" onclick="window.location.href='/step4'">
+                Return to Step 4
+            </button>
+        </div>
+    `;
+}
+</script>
+
+<style>
+/* Interactive Clinical Questions */
+.clinical-question-preview {
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 10px;
+    opacity: 0.8;
+}
+
+.btn-interactive {
+    background: #3498db;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 6px;
+    font-weight: 500;
+    margin-top: 15px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-interactive:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+}
+
+.answerable-question {
+    background: #fff;
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    transition: border-color 0.3s ease;
+}
+
+.answerable-question:hover {
+    border-color: #3498db;
+}
+
+.answerable-question.answered {
+    border-color: #28a745;
+    background: #f8fff8;
+}
+
+.interactive-intro {
+    color: #6c757d;
+    margin-bottom: 20px;
+    font-style: italic;
+}
+
+.answer-section {
+    margin-top: 15px;
+}
+
+.answer-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.answer-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px;
+    background: #f8f9fa;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.answer-option:hover {
+    border-color: #3498db;
+    background: #e3f2fd;
+}
+
+.answer-option input[type="radio"] {
+    margin: 0;
+    transform: scale(1.2);
+}
+
+.answer-option input[type="radio"]:checked {
+    accent-color: #3498db;
+}
+
+.answer-option:has(input:checked) {
+    border-color: #28a745;
+    background: #e8f5e8;
+}
+
+.option-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.option-text {
+    font-weight: 500;
+    color: #343a40;
+}
+
+.option-significance {
+    font-size: 0.85em;
+    color: #6c757d;
+    font-style: italic;
+}
+
+.questions-progress {
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    padding: 15px;
+    margin: 20px 0;
+}
+
+.progress-header {
+    margin-bottom: 10px;
+    font-weight: 500;
+    color: #495057;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 8px;
+    background: #e9ecef;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+    transition: width 0.3s ease;
+}
+
+.questions-submit {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.answers-submitted, .questions-skipped {
+    text-align: center;
+    padding: 30px;
+    background: #f8f9fa;
+    border-radius: 12px;
+    margin: 20px 0;
+}
+
+.responses-submitted, .questions-skipped {
+    text-align: center;
+    padding: 30px;
+    background: #f8f9fa;
+    border-radius: 12px;
+    margin: 20px 0;
+}
+
+.redirect-message {
+    margin-top: 20px;
+    padding: 15px;
+    background: linear-gradient(135deg, #3498db 0%, #2c3e50 100%);
+    color: white;
+    border-radius: 8px;
+    font-weight: 600;
+    animation: pulse 2s infinite;
+}
+
+.redirect-message i {
+    margin-right: 8px;
+}
+
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.7; }
+    100% { opacity: 1; }
+}
+
+.success-icon {
+    font-size: 3em;
+    color: #28a745;
+    margin-bottom: 15px;
+}
+
+.skip-icon {
+    font-size: 3em;
+    color: #6c757d;
+    margin-bottom: 15px;
+}
+
+.answers-summary {
+    text-align: left;
+    background: #fff;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 20px;
+}
+
+.answers-summary h5 {
+    color: #3498db;
+    margin-bottom: 15px;
+}
+
+.answers-summary ul {
+    list-style: none;
+    padding: 0;
+}
+
+.answers-summary li {
+    padding: 10px;
+    border-bottom: 1px solid #e9ecef;
+    margin-bottom: 10px;
+}
+
+.answers-summary li:last-child {
+    border-bottom: none;
+}
+
+/* Interactive Assessment */
+.interactive-assessment {
+    background: #fff;
+    border: 2px solid #3498db;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 20px 0;
+}
+
+.assessment-header h4 {
+    color: #3498db;
+    margin-bottom: 10px;
+}
+
+.assessment-intro {
+    color: #6c757d;
+    margin-bottom: 20px;
+    font-style: italic;
+}
+
+.interactive-question {
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.question-header {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 15px;
+}
+
+.answer-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-left: 40px;
+}
+
+.option-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    background: #fff;
+    border: 2px solid #e9ecef;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.option-label:hover {
+    border-color: #3498db;
+    background: #f0f8ff;
+}
+
+.option-label input[type="radio"]:checked + .option-text {
+    font-weight: bold;
+    color: #3498db;
+}
+
+.option-label input[type="radio"] {
+    margin: 0;
+}
+
+.option-text {
+    flex: 1;
+    font-weight: 500;
+}
+
+.option-significance {
+    font-size: 0.8em;
+    color: #6c757d;
+    font-style: italic;
+}
+
+.assessment-actions {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.assessment-complete {
+    text-align: center;
+    padding: 30px;
+}
+
+.complete-icon {
+    font-size: 3em;
+    color: #28a745;
+    margin-bottom: 15px;
+}
+
+.assessment-complete h4 {
+    color: #28a745;
+    margin-bottom: 10px;
+}
+
+/* Navigation button states */
+#proceed-to-step6:disabled {
+    background: #6c757d !important;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+/* Concise label display */
+.labels-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.label-chip {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 12px;
+    border-radius: 20px;
+    font-size: 0.9em;
+    font-weight: 500;
+}
+
+.label-chip.primary {
+    background: #3498db;
+    color: white;
+}
+
+.label-chip.secondary {
+    background: #e9ecef;
+    color: #495057;
+    border: 1px solid #dee2e6;
+}
+
+.label-chip i {
+    font-size: 0.8em;
+}
+
+/* Correlation summary */
+.correlation-summary {
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 10px;
+}
+
+.correlation-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+}
+
+.feature-name {
+    background: #e3f2fd;
+    color: #1976d2;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-weight: 500;
+    font-size: 0.9em;
+}
+
+.arrow {
+    color: #6c757d;
+    font-weight: bold;
+}
+
+.associated-labels {
+    color: #495057;
+    font-style: italic;
+}
+
+.strength-badge {
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 0.75em;
+    font-weight: bold;
+}
+
+.strength-strong {
+    background: #28a745;
+    color: white;
+}
+
+.strength-moderate {
+    background: #ffc107;
+    color: #212529;
+}
+
+.strength-weak {
+    background: #6c757d;
+    color: white;
+}
+
+.diagnostic-note {
+    font-size: 0.85em;
+    color: #6c757d;
+    font-style: italic;
+    margin-top: 5px;
+}
+
+/* Clinical questions */
+.questions-intro, .pattern-intro {
+    font-size: 0.95em;
+    color: #6c757d;
+    margin-bottom: 15px;
+    font-style: italic;
+}
+
+.clinical-question {
+    display: flex;
+    background: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 10px;
+    align-items: flex-start;
+}
+
+.question-number {
+    background: #3498db;
+    color: white;
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 0.8em;
+    margin-right: 15px;
+    flex-shrink: 0;
+}
+
+.question-content {
+    flex: 1;
+}
+
+.question-text {
+    font-weight: 500;
+    margin-bottom: 8px;
+    color: #343a40;
+}
+
+.question-rationale {
+    font-size: 0.85em;
+    color: #6c757d;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.question-rationale i {
+    color: #ffc107;
+}
+
+/* Pattern indicators */
+.pattern-indicator {
+    background: #e8f5e8;
+    border: 1px solid #c3e6cb;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.pattern-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.symptom-pair {
+    font-weight: bold;
+    color: #155724;
+}
+
+.correlation-type {
+    background: #28a745;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.8em;
+    text-transform: capitalize;
+}
+
+.clinical-significance {
+    margin-bottom: 8px;
+    font-size: 0.9em;
+}
+
+.example-note {
+    font-size: 0.85em;
+    color: #6c757d;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.example-note i {
+    color: #17a2b8;
+}
+
+/* Next step note */
+.next-step-note {
+    background: linear-gradient(135deg, #3498db 0%, #2c3e50 100%);
+    color: white;
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 20px;
+}
+
+.note-content {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+}
+
+.note-content i {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 8px;
+    border-radius: 50%;
+}
+
+/* Navigation */
+.navigation-actions {
+    margin-top: 30px;
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+}
+
+.navigation-actions .btn-primary {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    border: none;
+    padding: 12px 24px;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: 500;
+    transition: transform 0.2s;
+}
+
+.navigation-actions .btn-primary:hover {
+    transform: translateY(-1px);
+}
+
+.navigation-actions .btn-secondary {
+    background: #6c757d;
+    border: none;
+    padding: 12px 24px;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: 500;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .correlation-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+    }
+    
+    .pattern-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .labels-grid {
+        justify-content: center;
+    }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,1510 @@
+{% extends "base.html" %}
+
+{% block title %}ICD Diagnosis - Care Diagnostics{% endblock %}
+
+{% block content %}
+<div class="step-container">
+    <div class="step-header">
+        <h2><i class="fas fa-stethoscope"></i> Step 6: Medical Diagnosis & ICD Codes</h2>
+        <p>Comprehensive AI medical analysis with ICD-10 diagnostic codes based on all your provided information</p>
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: 100%"></div>
+        </div>
+    </div>
+
+    <div class="diagnosis-container">
+        <!-- Loading State -->
+        <div class="diagnosis-status" id="diagnosis-status">
+            <div class="status-message">
+                <div class="modern-loading">
+                    <div class="loading-dots">
+                        <div class="dot"></div>
+                        <div class="dot"></div>
+                        <div class="dot"></div>
+                    </div>
+                    <div class="pulse-ring">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                </div>
+                <h3>Analyzing Patient Data</h3>
+                <p>AI medical intelligence processing your comprehensive health information...</p>
+                <div class="progress-wave">
+                    <div class="wave"></div>
+                    <div class="wave"></div>
+                    <div class="wave"></div>
+                </div>
+                <div class="loading-text">
+                    <span class="typing-text">Generating ICD-10 diagnostic codes</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diagnosis Results -->
+        <div class="diagnosis-results" id="diagnosis-results" style="display: none;">
+            
+            <!-- Top ICD Diagnoses Section -->
+            <div class="diagnosis-section top-icd-diagnoses">
+                <div class="section-header">
+                    <div class="header-icon icd-codes">
+                        <i class="fas fa-list-ol"></i>
+                    </div>
+                    <div class="header-content">
+                        <h3>Top ICD-10 Diagnostic Codes</h3>
+                        <p class="section-subtitle">Ranked medical diagnoses based on comprehensive analysis</p>
+                    </div>
+                </div>
+                <div id="top-icd-diagnoses-content"></div>
+            </div>
+
+            <!-- Clinical Summary Section -->
+            <div class="diagnosis-section clinical-summary">
+                <div class="section-header">
+                    <div class="header-icon summary">
+                        <i class="fas fa-file-medical-alt"></i>
+                    </div>
+                    <div class="header-content">
+                        <h3>Clinical Summary</h3>
+                        <p class="section-subtitle">Comprehensive overview of patient presentation</p>
+                    </div>
+                </div>
+                <div id="clinical-summary-content"></div>
+            </div>
+
+            <!-- Recommendations Section -->
+            <div class="diagnosis-section recommendations">
+                <div class="section-header">
+                    <div class="header-icon recommendations">
+                        <i class="fas fa-clipboard-list"></i>
+                    </div>
+                    <div class="header-content">
+                        <h3>Medical Recommendations</h3>
+                        <p class="section-subtitle">Next steps for treatment and monitoring</p>
+                    </div>
+                </div>
+                <div id="recommendations-content"></div>
+            </div>
+
+            <!-- Navigation Actions -->
+            <div class="navigation-actions">
+                <button type="button" class="btn-secondary" onclick="window.location.href='/step5'">
+                    <i class="fas fa-arrow-left"></i> 
+                    <span>Back to Analysis</span>
+                </button>
+                <button type="button" class="btn-primary" onclick="generateReport()">
+                    <i class="fas fa-file-pdf"></i> 
+                    <span>Generate Medical Report</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentDiagnosis = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    generateICDDiagnosis();
+});
+
+function generateICDDiagnosis() {
+    fetch('/generate_icd_diagnosis', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        console.log('Diagnosis Response:', data);
+        
+        if (data.success) {
+            currentDiagnosis = data.diagnosis;
+            displayDiagnosisResults(data.diagnosis);
+        } else {
+            showError(data.error || 'Failed to generate diagnosis');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showError('Network error: ' + error.message);
+    });
+}
+
+function displayDiagnosisResults(diagnosis) {
+    document.getElementById('diagnosis-status').style.display = 'none';
+    document.getElementById('diagnosis-results').style.display = 'block';
+    
+    // Display Top ICD Diagnoses (5-7 codes)
+    displayTopICDDiagnoses(diagnosis.top_icd_diagnoses || []);
+    
+    // Display Clinical Summary
+    displayClinicalSummary(diagnosis.clinical_summary || {});
+    
+    // Display Recommendations
+    displayRecommendations(diagnosis.recommendations || {});
+}
+
+function displayTopICDDiagnoses(topDiagnoses) {
+    const content = document.getElementById('top-icd-diagnoses-content');
+    
+    if (topDiagnoses.length === 0) {
+        content.innerHTML = '<p class="no-data">No ICD diagnoses identified.</p>';
+        return;
+    }
+    
+    content.innerHTML = topDiagnoses.map((diagnosis, index) => {
+        const isPrimary = diagnosis.diagnosis_type === 'primary' || diagnosis.rank === 1;
+        const cardClass = isPrimary ? 'diagnosis-card primary' : 'diagnosis-card differential';
+        const rankBadge = isPrimary ? 'PRIMARY' : `#${diagnosis.rank}`;
+        const rankClass = isPrimary ? 'rank-badge primary' : 'rank-badge differential';
+        
+        return `
+        <div class="${cardClass}">
+            <div class="diagnosis-header">
+                <div class="${rankClass}">${rankBadge}</div>
+                <div class="icd-code">${diagnosis.icd_code}</div>
+                <div class="confidence-badge ${isPrimary ? 'primary' : 'differential'}">${diagnosis.confidence_percentage}% Confidence</div>
+            </div>
+            <h4 class="disease-name">${diagnosis.disease_name}</h4>
+            <div class="diagnosis-reasoning">
+                <h5><i class="fas fa-lightbulb"></i> Medical Reasoning</h5>
+                <p>${diagnosis.reasoning}</p>
+            </div>
+            <div class="supporting-evidence">
+                <div class="evidence-column">
+                    <h6><i class="fas fa-symptoms"></i> Supporting Symptoms</h6>
+                    <ul>
+                        ${diagnosis.supporting_symptoms.map(symptom => `<li>${symptom}</li>`).join('')}
+                    </ul>
+                </div>
+                ${diagnosis.supporting_vitals && diagnosis.supporting_vitals.length > 0 ? `
+                <div class="evidence-column">
+                    <h6><i class="fas fa-heartbeat"></i> Supporting Vitals</h6>
+                    <ul>
+                        ${diagnosis.supporting_vitals.map(vital => `<li>${vital}</li>`).join('')}
+                    </ul>
+                </div>
+                ` : ''}
+            </div>
+            ${diagnosis.exclusion_factors ? `
+            <div class="exclusion-factors">
+                <strong>Clinical Considerations:</strong> ${diagnosis.exclusion_factors}
+            </div>
+            ` : ''}
+            <div class="textbook-reference">
+                <strong>Clinical Reference:</strong> ${diagnosis.textbook_reference}
+            </div>
+        </div>
+        `;
+    }).join('');
+}
+
+function displayClinicalSummary(clinicalSummary) {
+    const content = document.getElementById('clinical-summary-content');
+    
+    content.innerHTML = `
+        <div class="summary-grid">
+            <div class="summary-item">
+                <h5><i class="fas fa-comment-medical"></i> Chief Complaint</h5>
+                <p>${clinicalSummary.chief_complaint || 'Not specified'}</p>
+            </div>
+            <div class="summary-item">
+                <h5><i class="fas fa-clock"></i> Symptom Duration</h5>
+                <p>${clinicalSummary.symptom_duration || 'Not specified'}</p>
+            </div>
+            <div class="summary-item">
+                <h5><i class="fas fa-thermometer-half"></i> Severity Assessment</h5>
+                <p class="severity-${clinicalSummary.severity_assessment || 'moderate'}">${(clinicalSummary.severity_assessment || 'moderate').toUpperCase()}</p>
+            </div>
+            <div class="summary-item">
+                <h5><i class="fas fa-user"></i> Demographic Factors</h5>
+                <p>${clinicalSummary.demographic_factors || 'Standard assessment'}</p>
+            </div>
+            <div class="summary-item">
+                <h5><i class="fas fa-heartbeat"></i> Vital Signs Interpretation</h5>
+                <p>${clinicalSummary.vital_signs_interpretation || 'Within normal limits'}</p>
+            </div>
+            ${clinicalSummary.red_flags_identified && clinicalSummary.red_flags_identified.length > 0 ? `
+            <div class="summary-item red-flags">
+                <h5><i class="fas fa-exclamation-triangle"></i> Red Flags Identified</h5>
+                <ul>
+                    ${clinicalSummary.red_flags_identified.map(flag => `<li>${flag}</li>`).join('')}
+                </ul>
+            </div>
+            ` : ''}
+        </div>
+    `;
+}
+
+function displayRecommendations(recommendations) {
+    const content = document.getElementById('recommendations-content');
+    
+    content.innerHTML = `
+        <div class="recommendations-grid">
+            ${recommendations.immediate_actions && recommendations.immediate_actions.length > 0 ? `
+            <div class="recommendation-section immediate">
+                <h5><i class="fas fa-exclamation-circle"></i> Immediate Actions</h5>
+                <ul>
+                    ${recommendations.immediate_actions.map(action => `<li>${action}</li>`).join('')}
+                </ul>
+            </div>
+            ` : ''}
+            
+            ${recommendations.further_testing && recommendations.further_testing.length > 0 ? `
+            <div class="recommendation-section testing">
+                <h5><i class="fas fa-vial"></i> Recommended Testing</h5>
+                <ul>
+                    ${recommendations.further_testing.map(test => `<li>${test}</li>`).join('')}
+                </ul>
+            </div>
+            ` : ''}
+            
+            ${recommendations.specialist_referral ? `
+            <div class="recommendation-section referral">
+                <h5><i class="fas fa-user-md"></i> Specialist Referral</h5>
+                <p>${recommendations.specialist_referral}</p>
+            </div>
+            ` : ''}
+            
+            ${recommendations.monitoring_instructions ? `
+            <div class="recommendation-section monitoring">
+                <h5><i class="fas fa-eye"></i> Monitoring Instructions</h5>
+                <p>${recommendations.monitoring_instructions}</p>
+            </div>
+            ` : ''}
+        </div>
+    `;
+}
+
+function generateReport() {
+    window.location.href = '/report';
+}
+
+function showError(message) {
+    document.getElementById('diagnosis-status').innerHTML = `
+        <div class="status-message error">
+            <i class="fas fa-exclamation-triangle"></i>
+            <h3>Diagnosis Generation Error</h3>
+            <p>${message}</p>
+            <button type="button" class="btn-primary" onclick="window.location.href='/step5'">
+                Return to Step 5
+            </button>
+        </div>
+    `;
+}
+</script>
+
+<style>
+/* Main Container */
+.diagnosis-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 30px 20px;
+}
+
+/* Loading Status */
+.diagnosis-status {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: 16px;
+    padding: 40px 20px;
+    text-align: center;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(52, 152, 219, 0.1);
+    min-height: 400px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.status-message {
+    max-width: 500px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+/* Modern Loading Animation */
+.modern-loading {
+    position: relative;
+    margin-bottom: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 120px;
+}
+
+.pulse-ring {
+    position: relative;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: pulse-ring 2s infinite;
+    box-shadow: 0 0 0 0 rgba(52, 152, 219, 0.7);
+}
+
+.pulse-ring i {
+    color: white;
+    font-size: 2.2em;
+    z-index: 2;
+}
+
+@keyframes pulse-ring {
+    0% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(52, 152, 219, 0.7);
+    }
+    70% {
+        transform: scale(1);
+        box-shadow: 0 0 0 20px rgba(52, 152, 219, 0);
+    }
+    100% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(52, 152, 219, 0);
+    }
+}
+
+.loading-dots {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    gap: 8px;
+}
+
+.dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #3498db;
+    animation: loading-dots 1.4s infinite ease-in-out both;
+}
+
+.dot:nth-child(1) { animation-delay: -0.32s; }
+.dot:nth-child(2) { animation-delay: -0.16s; }
+.dot:nth-child(3) { animation-delay: 0s; }
+
+@keyframes loading-dots {
+    0%, 80%, 100% {
+        transform: scale(0.8);
+        opacity: 0.5;
+    }
+    40% {
+        transform: scale(1.2);
+        opacity: 1;
+    }
+}
+
+.status-message h3 {
+    margin: 0 0 15px 0;
+    color: #2c3e50;
+    font-size: 1.8em;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.status-message p {
+    color: #495057;
+    font-size: 1.1em;
+    line-height: 1.6;
+    margin-bottom: 30px;
+    font-weight: 500;
+}
+
+/* Wave Progress Animation */
+.progress-wave {
+    height: 4px;
+    background: rgba(52, 152, 219, 0.1);
+    border-radius: 2px;
+    overflow: hidden;
+    margin: 25px 0;
+    position: relative;
+}
+
+.wave {
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, #3498db, transparent);
+    animation: wave-progress 2s infinite;
+}
+
+.wave:nth-child(2) {
+    animation-delay: 0.5s;
+}
+
+.wave:nth-child(3) {
+    animation-delay: 1s;
+}
+
+@keyframes wave-progress {
+    0% {
+        left: -100%;
+    }
+    100% {
+        left: 100%;
+    }
+}
+
+/* Typing Text Animation */
+.loading-text {
+    margin-top: 20px;
+}
+
+.typing-text {
+    color: #6c757d;
+    font-size: 1em;
+    font-weight: 500;
+    position: relative;
+    overflow: hidden;
+    animation: typing 3s steps(30, end) infinite;
+    white-space: nowrap;
+}
+
+.typing-text::after {
+    content: '|';
+    animation: blink 1s infinite;
+    color: #3498db;
+    font-weight: bold;
+}
+
+@keyframes typing {
+    0% { width: 0; }
+    50% { width: 100%; }
+    100% { width: 0; }
+}
+
+@keyframes blink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0; }
+
+/* Diagnosis Results */
+.diagnosis-results {
+    animation: fadeIn 0.8s ease-in;
+}
+
+.diagnosis-section {
+    background: white;
+    border-radius: 16px;
+    padding: 0;
+    margin-bottom: 30px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.diagnosis-section:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+}
+
+/* Section Headers */
+.section-header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 25px 30px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.header-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6em;
+    color: white;
+    flex-shrink: 0;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.header-icon.primary {
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+}
+
+.header-icon.icd-codes {
+    background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
+}
+
+.header-icon.differential {
+    background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+}
+
+.header-icon.summary {
+    background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+}
+
+.header-icon.recommendations {
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+}
+
+.header-content h3 {
+    margin: 0 0 8px 0;
+    color: #2c3e50;
+    font-size: 1.6em;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+.section-subtitle {
+    margin: 0;
+    color: #6c757d;
+    font-size: 1em;
+    line-height: 1.4;
+}
+
+/* Content Areas */
+.diagnosis-section > div:last-child {
+    padding: 30px;
+}
+
+/* Diagnosis Cards */
+.diagnosis-card {
+    background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    max-width: 100%;
+}
+
+.diagnosis-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #e74c3c, #f39c12);
+}
+
+.diagnosis-card.primary::before {
+    background: linear-gradient(90deg, #e74c3c, #c0392b);
+}
+
+.diagnosis-card.differential::before {
+    background: linear-gradient(90deg, #f39c12, #e67e22);
+}
+
+.diagnosis-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+.diagnosis-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.diagnosis-rank {
+    background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+    color: white;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.9em;
+    box-shadow: 0 2px 8px rgba(108, 117, 125, 0.3);
+}
+
+.icd-code {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    color: #2c3e50;
+    padding: 10px 20px;
+    border-radius: 25px;
+    font-weight: 700;
+    font-family: 'Courier New', monospace;
+    font-size: 1.1em;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    letter-spacing: 1px;
+    border: 2px solid #3498db;
+}
+
+.confidence-badge {
+    padding: 10px 20px;
+    border-radius: 25px;
+    font-weight: 700;
+    font-size: 0.9em;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2);
+}
+
+.confidence-badge.primary {
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    color: white;
+}
+
+.confidence-badge.differential {
+    background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+    color: white;
+}
+
+/* Rank Badge */
+.rank-badge {
+    background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+    color: white;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-size: 0.8em;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2);
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.rank-badge.primary {
+    background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+    border-color: #27ae60;
+    box-shadow: 0 0 15px rgba(39, 174, 96, 0.4);
+    font-size: 0.85em;
+    padding: 10px 20px;
+}
+
+.rank-badge.differential {
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+    border-color: #3498db;
+}
+
+.disease-name {
+    color: #2c3e50;
+    font-size: 1.4em;
+    font-weight: 700;
+    margin-bottom: 20px;
+    line-height: 1.3;
+    word-wrap: break-word;
+}
+
+/* Medical Reasoning Section */
+.diagnosis-reasoning {
+    margin: 20px 0;
+    background: linear-gradient(135deg, #fafbfc 0%, #f8f9fa 100%);
+    border-radius: 10px;
+    padding: 18px;
+    border-left: 4px solid #17a2b8;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.diagnosis-reasoning h5, .diagnosis-reasoning h6 {
+    color: #1a202c;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 1em;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+}
+
+.diagnosis-reasoning p {
+    color: #2d3748;
+    line-height: 1.6;
+    text-align: left;
+    font-size: 0.9em;
+    margin: 0;
+    max-width: 100%;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    hyphens: auto;
+    font-weight: 500;
+    max-height: 4.8em;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    position: relative;
+}
+
+.diagnosis-reasoning p:hover {
+    max-height: none;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+    cursor: pointer;
+    background: rgba(23, 162, 184, 0.05);
+    padding: 8px;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+}
+
+/* Text Reference Section */
+.textbook-reference {
+    background: linear-gradient(135deg, #e8f5e8 0%, #f0fff0 100%);
+    border: 1px solid #c3e6cb;
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: #155724;
+    font-size: 0.85em;
+    margin-top: 15px;
+    line-height: 1.5;
+    word-wrap: break-word;
+    max-height: 3.2em;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.textbook-reference:hover {
+    max-height: none;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+    background: linear-gradient(135deg, #d4edda 0%, #e8f5e8 100%);
+}
+
+.textbook-reference strong {
+    color: #0d4419;
+    display: block;
+    margin-bottom: 6px;
+    font-size: 1em;
+    font-weight: 700;
+}
+
+/* Exclusion Factors */
+.exclusion-factors {
+    background: linear-gradient(135deg, #fff3cd 0%, #fefefe 100%);
+    border: 1px solid #ffeaa7;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin: 15px 0;
+    color: #856404;
+    font-size: 0.85em;
+    line-height: 1.5;
+    word-wrap: break-word;
+    max-height: 3.2em;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.exclusion-factors:hover {
+    max-height: none;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+    background: linear-gradient(135deg, #ffeaa7 0%, #fff3cd 100%);
+}
+
+.exclusion-factors strong {
+    color: #664d03;
+    display: block;
+    margin-bottom: 6px;
+    font-size: 1em;
+    font-weight: 700;
+}
+
+/* Supporting Evidence */
+.supporting-evidence {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    margin: 25px 0;
+}
+
+.evidence-column {
+    background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+    border-radius: 10px;
+    padding: 20px;
+    border-left: 4px solid #3498db;
+    min-height: 120px;
+}
+
+.evidence-column h6 {
+    color: #2c3e50;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 1em;
+}
+
+.evidence-column ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.evidence-column li {
+    background: white;
+    padding: 10px 15px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    border-left: 3px solid #3498db;
+    font-size: 0.9em;
+    line-height: 1.5;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    transition: transform 0.2s ease;
+    word-wrap: break-word;
+}
+
+.evidence-column li:hover {
+    transform: translateX(5px);
+}
+
+/* Summary Grid */
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.summary-item {
+    background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+    border-radius: 12px;
+    padding: 18px;
+    border-left: 4px solid #3498db;
+    transition: transform 0.3s ease;
+    min-height: 100px;
+}
+
+.summary-item:hover {
+    transform: translateY(-3px);
+}
+
+.summary-item.red-flags {
+    background: linear-gradient(135deg, #fff5f5 0%, #ffffff 100%);
+    border-left-color: #e74c3c;
+}
+
+.summary-item h5 {
+    color: #2c3e50;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1em;
+    font-weight: 600;
+}
+
+.summary-item p, .summary-item ul {
+    color: #495057;
+    margin: 0;
+    line-height: 1.6;
+    font-size: 0.9em;
+    word-wrap: break-word;
+}
+
+.summary-item ul {
+    padding-left: 20px;
+    margin-top: 8px;
+}
+
+.summary-item li {
+    margin-bottom: 5px;
+}
+
+/* Recommendations Grid */
+.recommendations-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.recommendation-section {
+    background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+    border-radius: 12px;
+    padding: 20px;
+    border-left: 4px solid #6c757d;
+    transition: transform 0.3s ease;
+    min-height: 120px;
+}
+
+.recommendation-section:hover {
+    transform: translateY(-3px);
+}
+
+.recommendation-section.immediate {
+    background: linear-gradient(135deg, #fff5f5 0%, #ffffff 100%);
+    border-left-color: #dc3545;
+}
+
+.recommendation-section.testing {
+    background: linear-gradient(135deg, #f0f8ff 0%, #ffffff 100%);
+    border-left-color: #3498db;
+}
+
+.recommendation-section h5 {
+    color: #2c3e50;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 600;
+    font-size: 1em;
+}
+
+.recommendation-section ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-height: 180px;
+    overflow-y: auto;
+}
+
+.recommendation-section li {
+    background: white;
+    padding: 10px 15px;
+    margin-bottom: 8px;
+    border-radius: 6px;
+    border-left: 3px solid currentColor;
+    opacity: 0.9;
+    font-size: 0.9em;
+    line-height: 1.5;
+    word-wrap: break-word;
+}
+
+.recommendation-section p {
+    color: #495057;
+    margin: 0;
+    line-height: 1.6;
+    background: white;
+    padding: 12px 15px;
+    border-radius: 6px;
+    font-size: 0.9em;
+    word-wrap: break-word;
+}
+
+/* Navigation Actions */
+.navigation-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-top: 40px;
+    padding: 30px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.btn-secondary, .btn-primary {
+    padding: 15px 30px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 1em;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.3s ease;
+    min-width: 180px;
+    justify-content: center;
+}
+
+.btn-secondary {
+    background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+    color: white;
+    box-shadow: 0 4px 15px rgba(108, 117, 125, 0.3);
+}
+
+.btn-secondary:hover {
+    background: linear-gradient(135deg, #5a6268 0%, #343a40 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(108, 117, 125, 0.4);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+    color: white;
+    box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #2980b9 0%, #1f639a 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { 
+        opacity: 0; 
+        transform: translateY(30px); 
+    }
+    to { 
+        opacity: 1; 
+        transform: translateY(0); 
+    }
+}
+
+@keyframes pulse {
+    0%, 100% { 
+        box-shadow: 0 0 0 0 rgba(52, 152, 219, 0.7); 
+    }
+    50% { 
+        box-shadow: 0 0 0 10px rgba(52, 152, 219, 0); 
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .diagnosis-container {
+        padding: 15px 10px;
+    }
+    
+    .diagnosis-status {
+        padding: 30px 15px;
+        min-height: 350px;
+    }
+    
+    .status-message {
+        max-width: 100%;
+    }
+    
+    .modern-loading {
+        height: 100px;
+        margin-bottom: 25px;
+    }
+    
+    .pulse-ring {
+        width: 70px;
+        height: 70px;
+    }
+    
+    .pulse-ring i {
+        font-size: 1.8em;
+    }
+    
+    .dot {
+        width: 10px;
+        height: 10px;
+    }
+    
+    .status-message h3 {
+        font-size: 1.5em;
+        margin-bottom: 12px;
+    }
+    
+    .status-message p {
+        font-size: 0.95em;
+        margin-bottom: 20px;
+    }
+    
+    .loading-text {
+        margin-top: 15px;
+    }
+    
+    .typing-text {
+        font-size: 0.9em;
+    }
+    
+    .section-header {
+        padding: 20px;
+        gap: 15px;
+    }
+    
+    .header-icon {
+        width: 50px;
+        height: 50px;
+        font-size: 1.3em;
+    }
+    
+    .header-content h3 {
+        font-size: 1.3em;
+    }
+    
+    .diagnosis-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .supporting-evidence {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+    
+    .evidence-column {
+        min-height: auto;
+        padding: 15px;
+    }
+    
+    .evidence-column ul {
+        max-height: 150px;
+    }
+    
+    .summary-grid, .recommendations-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+    
+    .summary-item, .recommendation-section {
+        min-height: auto;
+        padding: 15px;
+    }
+    
+    .recommendation-section ul {
+        max-height: 120px;
+    }
+    
+    .navigation-actions {
+        flex-direction: column;
+        gap: 15px;
+        padding: 20px;
+    }
+    
+    .btn-secondary, .btn-primary {
+        width: 100%;
+    }
+    
+    .diagnosis-reasoning {
+        padding: 15px;
+    }
+    
+    .diagnosis-reasoning p {
+        font-size: 0.85em;
+        line-height: 1.5;
+        max-height: 4.2em;
+        -webkit-line-clamp: 3;
+    }
+    
+    .textbook-reference, .exclusion-factors {
+        padding: 10px 12px;
+        font-size: 0.8em;
+        max-height: 2.8em;
+        -webkit-line-clamp: 2;
+    }
+}
+
+@media (max-width: 480px) {
+    .diagnosis-container {
+        padding: 10px 8px;
+    }
+    
+    .diagnosis-status {
+        padding: 25px 10px;
+        min-height: 300px;
+    }
+    
+    .modern-loading {
+        height: 80px;
+        margin-bottom: 20px;
+    }
+    
+    .pulse-ring {
+        width: 60px;
+        height: 60px;
+    }
+    
+    .pulse-ring i {
+        font-size: 1.5em;
+    }
+    
+    .dot {
+        width: 8px;
+        height: 8px;
+        gap: 6px;
+    }
+    
+    .status-message h3 {
+        font-size: 1.3em;
+    }
+    
+    .status-message p {
+        font-size: 0.85em;
+        margin-bottom: 15px;
+    }
+    
+    .analysis-progress {
+        padding: 10px;
+    }
+    
+    .progress-step {
+        gap: 8px;
+        padding: 5px;
+        min-height: 35px;
+        margin-bottom: 8px;
+    }
+    
+    .step-icon {
+        width: 25px;
+        height: 25px;
+        font-size: 0.8em;
+    }
+    
+    .step-title {
+        font-size: 0.8em;
+    }
+    
+    .step-desc {
+        font-size: 0.65em;
+        -webkit-line-clamp: 1;
+    }
+    
+    .diagnosis-card {
+        padding: 20px 15px;
+    }
+    
+    .diagnosis-reasoning {
+        padding: 12px;
+    }
+    
+    .diagnosis-reasoning p {
+        font-size: 0.8em;
+        max-height: 3.6em;
+    }
+    
+    .evidence-column, .summary-item, .recommendation-section {
+        padding: 12px;
+    }
+    
+    .evidence-column li, .recommendation-section li {
+        padding: 8px 12px;
+        font-size: 0.8em;
+    }
+    
+    .textbook-reference, .exclusion-factors {
+        padding: 8px 10px;
+        font-size: 0.75em;
+        max-height: 2.4em;
+    }
+}
+</style>
+
+<style>
+.primary-icd-card {
+    background: linear-gradient(135deg, #3498db 0%, #2c3e50 100%);
+    color: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.primary-icd-card h4 {
+    color: white;
+    margin-bottom: 15px;
+}
+
+.icd-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.icd-header h5 {
+    color: white;
+    margin: 0;
+}
+
+.icd-code-badge {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-family: monospace;
+    font-size: 1.1em;
+}
+
+.icd-info {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 15px;
+}
+
+.icd-info > div {
+    margin-bottom: 10px;
+}
+
+.icd-diagnosis-card {
+    display: flex;
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 10px;
+}
+
+.icd-rank {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-right: 15px;
+    min-width: 60px;
+}
+
+.rank-number {
+    background: #3498db;
+    color: white;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.evidence-score {
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 0.7em;
+    font-weight: bold;
+}
+
+.evidence-high {
+    background: #28a745;
+    color: white;
+}
+
+.evidence-medium {
+    background: #ffc107;
+    color: #212529;
+}
+
+.evidence-low {
+    background: #6c757d;
+    color: white;
+}
+
+.icd-content {
+    flex: 1;
+}
+
+.icd-names h5 {
+    margin: 0 0 5px 0;
+    color: #343a40;
+}
+
+.common-name {
+    color: #6c757d;
+    font-style: italic;
+    margin-bottom: 10px;
+}
+
+.icd-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 5px;
+}
+
+.icd-code {
+    background: #f8f9fa;
+    color: #2c3e50;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-family: monospace;
+    font-weight: bold;
+    font-size: 0.9em;
+    border: 1px solid #3498db;
+}
+
+.confidence {
+    background: #28a745;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.8em;
+    font-weight: bold;
+}
+
+.icd-category {
+    background: #e3f2fd;
+    color: #2c3e50;
+    padding: 5px 10px;
+    border-radius: 4px;
+    margin: 10px 0;
+    font-size: 0.9em;
+}
+
+.clinical-reasoning {
+    margin: 10px 0;
+    font-size: 0.95em;
+    line-height: 1.4;
+}
+
+.supporting-data ul {
+    margin: 5px 0 0 20px;
+    font-size: 0.9em;
+}
+
+.system-analysis-card {
+    background: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.analysis-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    margin-top: 15px;
+}
+
+.analysis-section {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 4px solid #3498db;
+}
+
+.analysis-section h5 {
+    color: #3498db;
+    margin-bottom: 10px;
+}
+
+.analysis-section ul {
+    margin: 10px 0 0 20px;
+    font-size: 0.9em;
+}
+
+.coding-notes-card {
+    background: #fff3cd;
+    border: 1px solid #ffeaa7;
+    border-radius: 8px;
+    padding: 20px;
+}
+
+.coding-info > div {
+    margin-bottom: 15px;
+    padding: 10px;
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 4px;
+}
+
+.coding-info strong {
+    color: #856404;
+}
+
+.report-actions {
+    margin-top: 30px;
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+}
+
+.report-actions .btn-primary {
+    background: linear-gradient(135deg, #3498db 0%, #2c3e50 100%);
+    border: none;
+    padding: 12px 24px;
+    font-size: 1.1em;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,301 @@
+{
+  "created_at": "2025-08-13T23:39:58.756184",
+  "case_category": {
+    "case_category": "illness",
+    "case_description": "",
+    "completed_at": "2025-08-14T00:15:23.993913"
+  },
+  "step_completed": 3,
+  "data_timestamps": {
+    "1": "2025-08-14T00:15:24.002918",
+    "2": "2025-08-14T00:16:06.404842",
+    "3": "2025-08-14T00:43:06.283551",
+    "4": "2025-08-13T23:44:05.765860"
+  },
+  "registration": {
+    "full_name": "Savani Monika Digneshbhai-A",
+    "date_of_birth": "1995-04-04-O",
+    "gender": "female-O",
+    "address": "227/228, Krushna Nagar, Cowsway Road, Near Multi-Purpoj Hall, Katargam, Surat City, Surat, Gujarat - 395004-A",
+    "occupation": "farmer-O",
+    "marital_status": "single-A",
+    "education_level": "primary-A",
+    "employment_status": "employed-A",
+    "economic_status": "lower-A",
+    "income_source": "employment-A",
+    "diabetes": "no-O",
+    "hypertension": "no-O",
+    "asthma": "no-O",
+    "heart_disease": "no-O",
+    "family_history": "none-A",
+    "calculated_age": "30-O",
+    "lab_reports": "yes-O",
+    "medical_images": "yes-O",
+    "signaling_reports": "yes-O",
+    "emr_existing": "no-A",
+    "emr_register": "no-A",
+    "currently_pregnant": "no-O",
+    "recent_childbirth": "no-O",
+    "aadhar_combined": "aadhaar.jpg-A",
+    "action_data": {
+      "full_name": "Savani Monika Digneshbhai-A",
+      "address": "227/228, Krushna Nagar, Cowsway Road, Near Multi-Purpoj Hall, Katargam, Surat City, Surat, Gujarat - 395004-A",
+      "marital_status": "single-A",
+      "education_level": "primary-A",
+      "employment_status": "employed-A",
+      "economic_status": "lower-A",
+      "income_source": "employment-A",
+      "family_history": "none-A",
+      "lab_reports": "yes-O",
+      "medical_images": "yes-O",
+      "signaling_reports": "yes-O",
+      "emr_existing": "no-A",
+      "emr_register": "no-A",
+      "currently_pregnant": "no-O",
+      "recent_childbirth": "no-O",
+      "aadhar_combined": "aadhaar.jpg-A"
+    },
+    "outcome_data": {
+      "date_of_birth": "1995-04-04-O",
+      "gender": "female-O",
+      "occupation": "farmer-O",
+      "diabetes": "no-O",
+      "hypertension": "no-O",
+      "asthma": "no-O",
+      "heart_disease": "no-O",
+      "calculated_age": "30-O"
+    },
+    "completed_at": "2025-08-14T00:16:06.404842",
+    "action_fields_processed": true,
+    "outcome_fields_processed": true,
+    "processed_action_fields": [
+      "full_name",
+      "address",
+      "phone",
+      "email",
+      "insurance_doc",
+      "marital_status",
+      "emergency_name",
+      "emergency_relation",
+      "emergency_phone",
+      "education_level",
+      "employment_status",
+      "economic_status",
+      "income_source",
+      "family_history",
+      "vaccine_doc",
+      "health_card",
+      "blood_group",
+      "language",
+      "emr_existing",
+      "emr_register",
+      "aadhar_front",
+      "aadhar_back",
+      "aadhar_combined"
+    ],
+    "processed_outcome_fields": [
+      "date_of_birth",
+      "gender",
+      "diabetes",
+      "hypertension",
+      "asthma",
+      "heart_disease",
+      "lab_reports",
+      "medical_images",
+      "signaling_reports",
+      "currently_pregnant",
+      "pregnancy_month",
+      "recent_childbirth",
+      "calculated_age",
+      "occupation",
+      "occupation_detail"
+    ]
+  },
+  "vitals": {
+    "temperature": "104",
+    "temperature_unit": "fahrenheit",
+    "pulse_rate": "65",
+    "respiratory_rate": "16",
+    "systolic_bp": "150",
+    "diastolic_bp": "80",
+    "oxygen_saturation": "85",
+    "body_fat_percentage": "",
+    "fat_mass": "",
+    "lean_body_mass": "",
+    "muscle_mass": "",
+    "bone_density": "",
+    "total_body_water": "",
+    "bmi": "",
+    "segmental_analysis": "",
+    "blood_glucose": "300",
+    "glucose_timing": "random",
+    "lung_congestion": "none",
+    "water_in_lungs": "none",
+    "heart_lung_notes": "",
+    "ecg_available": "no",
+    "ecg_findings": "",
+    "fev1": "",
+    "pef": "",
+    "respiratory_notes": "",
+    "mouth_throat_comments": "",
+    "throat_manual_comments": "",
+    "infection_location": "",
+    "skin_infection_comments": "",
+    "tongue_ai_insights": "",
+    "throat_ai_insights": "",
+    "infection_ai_insights": "",
+    "completed_at": "2025-08-14T00:43:06.283551"
+  },
+  "follow_up_questions": {
+    "generated_questions": {
+      "questions": [
+        {
+          "id": "q1",
+          "question": "Your temperature reading of 104\u00b0F is above the normal range of 97.0-99.5\u00b0F. How long have you been experiencing this elevated temperature?",
+          "category": "vitals_abnormal",
+          "priority": "critical",
+          "reasoning": "This question targets the specific abnormal vital sign to understand duration and progression",
+          "abnormal_finding": "Temperature 104\u00b0F",
+          "normal_range": "97.0-99.5\u00b0F",
+          "vital_sign_affected": "temperature"
+        },
+        {
+          "id": "q2",
+          "question": "Your systolic blood pressure reading of 150 mmHg is above the normal range of 90-120 mmHg. Have you experienced any headaches, dizziness, or other symptoms associated with high blood pressure?",
+          "category": "vitals_abnormal",
+          "priority": "high",
+          "reasoning": "This question aims to identify symptoms related to elevated blood pressure",
+          "abnormal_finding": "Systolic blood pressure 150 mmHg",
+          "normal_range": "90-120 mmHg",
+          "vital_sign_affected": "blood_pressure"
+        },
+        {
+          "id": "q3",
+          "question": "Your oxygen saturation level of 85% is below the normal range of >95%. Are you experiencing any shortness of breath or difficulty breathing?",
+          "category": "vitals_abnormal",
+          "priority": "critical",
+          "reasoning": "This question is critical to assess respiratory distress associated with low oxygen saturation",
+          "abnormal_finding": "Oxygen saturation 85%",
+          "normal_range": ">95%",
+          "vital_sign_affected": "oxygen_saturation"
+        },
+        {
+          "id": "q4",
+          "question": "Your random blood glucose level of 300 mg/dL is above the normal range of <140 mg/dL. Have you noticed any increased thirst, frequent urination, or other symptoms of high blood sugar?",
+          "category": "vitals_abnormal",
+          "priority": "critical",
+          "reasoning": "This question seeks to identify symptoms related to hyperglycemia",
+          "abnormal_finding": "Blood glucose 300 mg/dL",
+          "normal_range": "<140 mg/dL",
+          "vital_sign_affected": "blood_glucose"
+        }
+      ],
+      "vital_status": {
+        "all_normal": false,
+        "abnormal_findings": [
+          "Temperature 104\u00b0F (Normal: 97.0-99.5\u00b0F)",
+          "Systolic blood pressure 150 mmHg (Normal: 90-120 mmHg)",
+          "Oxygen saturation 85% (Normal: >95%)",
+          "Blood glucose 300 mg/dL (Normal: <140 mg/dL)"
+        ],
+        "total_abnormal_count": 4
+      },
+      "analysis_summary": "The patient's vital signs indicate significant abnormalities in temperature, systolic blood pressure, oxygen saturation, and blood glucose levels. These findings warrant targeted questions to assess the severity, duration, and associated symptoms.",
+      "critical_flags": [
+        "Temperature 104\u00b0F",
+        "Oxygen saturation 85%",
+        "Blood glucose 300 mg/dL"
+      ]
+    },
+    "generated_at": "2025-08-14T00:43:16.564825"
+  },
+  "step4_assessment": {
+    "emergency_contact": {
+      "name": "",
+      "phone": "",
+      "relationship": null
+    },
+    "medications": {
+      "diabetes": "",
+      "blood_pressure": "",
+      "asthma": "",
+      "heart_condition": "",
+      "other": ""
+    },
+    "ai_responses": {
+      "ai_question_critical_0": "3 days",
+      "ai_question_critical_1": "yes",
+      "ai_question_critical_2": "yes",
+      "ai_question_critical_3": "yes"
+    },
+    "files_uploaded": {},
+    "completed_at": "2025-08-13T23:43:15.593929"
+  },
+  "complaints": {
+    "raw_text": "fever, chills, constipation, weight loss, abdomen pain",
+    "symptoms_count": 5,
+    "chief_complaint": "Fever and abdominal pain",
+    "urgency_level": "high",
+    "completed_at": "2025-08-13T23:44:05.765860"
+  },
+  "llm_timestamps": {
+    "4": "2025-08-13T23:44:05.765860"
+  },
+  "question_responses": {
+    "responses": {
+      "0": {
+        "question": "How would you describe the intensity of your pain?",
+        "answer_value": "moderate",
+        "answer_text": "Moderate (4-6 out of 10)",
+        "clinical_significance": "Moderate pain affecting daily activities",
+        "timestamp": "2025-08-13T18:15:01.437Z"
+      },
+      "1": {
+        "question": "How long have you had fever symptoms?",
+        "answer_value": "1-2days",
+        "answer_text": "1-2 days",
+        "clinical_significance": "Recent onset fever",
+        "timestamp": "2025-08-13T18:15:03.048Z"
+      }
+    },
+    "completed_at": "2025-08-13T23:46:06.940158"
+  },
+  "field_processing": {
+    "step1_action_fields_processed": true,
+    "step1_outcome_fields_processed": true,
+    "processed_at": "2025-08-14T00:15:23.993913",
+    "action_fields_list": [
+      "full_name",
+      "address",
+      "phone",
+      "email",
+      "insurance_doc",
+      "marital_status",
+      "emergency_name",
+      "emergency_relation",
+      "emergency_phone",
+      "education_level",
+      "employment_status",
+      "economic_status",
+      "income_source",
+      "family_history",
+      "vaccine_doc",
+      "health_card",
+      "blood_group"
+    ],
+    "outcome_fields_list": [
+      "date_of_birth",
+      "gender",
+      "diabetes",
+      "hypertension",
+      "asthma",
+      "heart_disease",
+      "lab_reports",
+      "medical_images",
+      "signaling_reports",
+      "currently_pregnant",
+      "pregnancy_month",
+      "recent_childbirth"
+    ]
+  }
+}

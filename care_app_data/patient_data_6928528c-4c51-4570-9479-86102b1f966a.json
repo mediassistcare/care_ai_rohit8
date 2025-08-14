@@ -1,0 +1,234 @@
+{
+  "created_at": "2025-08-13T09:17:12.990073",
+  "case_category": {
+    "case_category": "illness",
+    "case_description": "",
+    "completed_at": "2025-08-13T09:17:12.990073"
+  },
+  "step_completed": 6,
+  "data_timestamps": {
+    "1": "2025-08-13T09:17:12.998062",
+    "2": "2025-08-13T09:17:52.631092",
+    "3": "2025-08-13T09:18:21.296317",
+    "4": "2025-08-13T09:19:06.178945"
+  },
+  "registration": {
+    "full_name": "Savani Monika Digneshbhai",
+    "date_of_birth": "1995-04-04",
+    "gender": "female",
+    "address": "227/228, Krushna Nagar, Cowsway Road, Near Multi-Purvaj Hall, Katargam, Surat City, Surat, Gujarat - 395004",
+    "occupation": "others",
+    "marital_status": "married",
+    "education_level": "high_school",
+    "employment_status": "employed",
+    "economic_status": "lower",
+    "income_source": "employment",
+    "diabetes": "no",
+    "hypertension": "no",
+    "asthma": "no",
+    "heart_disease": "no",
+    "family_history": "none",
+    "calculated_age": "30",
+    "lab_reports": "yes",
+    "medical_images": "yes",
+    "signaling_reports": "yes",
+    "emr_existing": "no",
+    "emr_register": "no",
+    "aadhar_combined": "aadhaar.jpg",
+    "action_data": {
+      "full_name": "Savani Monika Digneshbhai",
+      "address": "227/228, Krushna Nagar, Cowsway Road, Near Multi-Purvaj Hall, Katargam, Surat City, Surat, Gujarat - 395004",
+      "marital_status": "married",
+      "education_level": "high_school",
+      "employment_status": "employed",
+      "economic_status": "lower",
+      "income_source": "employment",
+      "family_history": "none",
+      "lab_reports": "yes",
+      "medical_images": "yes",
+      "signaling_reports": "yes",
+      "emr_existing": "no",
+      "emr_register": "no",
+      "aadhar_combined": "aadhaar.jpg"
+    },
+    "outcome_data": {
+      "date_of_birth": "1995-04-04",
+      "gender": "female",
+      "occupation": "others",
+      "diabetes": "no",
+      "hypertension": "no",
+      "asthma": "no",
+      "heart_disease": "no",
+      "calculated_age": "30"
+    },
+    "completed_at": "2025-08-13T09:17:52.623478"
+  },
+  "vitals": {
+    "temperature": "98.2",
+    "temperature_unit": "fahrenheit",
+    "pulse_rate": "72",
+    "respiratory_rate": "16",
+    "systolic_bp": "120",
+    "diastolic_bp": "80",
+    "oxygen_saturation": "80",
+    "body_fat_percentage": "",
+    "fat_mass": "",
+    "lean_body_mass": "",
+    "muscle_mass": "",
+    "bone_density": "",
+    "total_body_water": "",
+    "bmi": "",
+    "segmental_analysis": "",
+    "blood_glucose": "",
+    "glucose_timing": "random",
+    "lung_congestion": "none",
+    "water_in_lungs": "none",
+    "heart_lung_notes": "",
+    "ecg_available": "no",
+    "ecg_findings": "",
+    "fev1": "",
+    "pef": "",
+    "respiratory_notes": "",
+    "mouth_throat_comments": "",
+    "throat_manual_comments": "",
+    "infection_location": "",
+    "skin_infection_comments": "",
+    "tongue_ai_insights": "",
+    "throat_ai_insights": "",
+    "infection_ai_insights": "",
+    "completed_at": "2025-08-13T09:18:21.296317"
+  },
+  "follow_up_questions": {
+    "generated_questions": {
+      "questions": [
+        {
+          "id": "q1",
+          "question": "Your oxygen saturation reading of 80% is below the normal range of >95%. How long have you been experiencing this low oxygen saturation?",
+          "category": "vitals_abnormal",
+          "priority": "critical",
+          "reasoning": "This question targets the specific abnormal oxygen saturation to understand duration and progression",
+          "abnormal_finding": "Oxygen saturation at 80%",
+          "normal_range": ">95%",
+          "vital_sign_affected": "oxygen_saturation"
+        },
+        {
+          "id": "q2",
+          "question": "Your oxygen saturation reading of 80% is below the normal range of >95%. Are you experiencing any symptoms such as shortness of breath, dizziness, or chest pain?",
+          "category": "vitals_abnormal",
+          "priority": "critical",
+          "reasoning": "This question aims to identify symptoms associated with low oxygen saturation",
+          "abnormal_finding": "Oxygen saturation at 80%",
+          "normal_range": ">95%",
+          "vital_sign_affected": "oxygen_saturation"
+        },
+        {
+          "id": "q3",
+          "question": "Your oxygen saturation reading of 80% is below the normal range of >95%. Have you been exposed to any potential triggers such as recent illness, high altitude, or respiratory conditions?",
+          "category": "vitals_abnormal",
+          "priority": "critical",
+          "reasoning": "This question seeks to identify potential causes or triggers for the low oxygen saturation",
+          "abnormal_finding": "Oxygen saturation at 80%",
+          "normal_range": ">95%",
+          "vital_sign_affected": "oxygen_saturation"
+        }
+      ],
+      "vital_status": {
+        "all_normal": false,
+        "abnormal_findings": [
+          "Oxygen saturation at 80% (Normal range: >95%)"
+        ],
+        "total_abnormal_count": 1
+      },
+      "analysis_summary": "The patient's oxygen saturation is significantly below the normal range, indicating a potential critical condition that requires immediate attention. Questions are generated to assess duration, symptoms, and possible causes.",
+      "critical_flags": [
+        "Oxygen saturation at 80%"
+      ]
+    },
+    "generated_at": "2025-08-13T09:18:34.792360"
+  },
+  "step4_assessment": {
+    "emergency_contact": {
+      "name": "",
+      "phone": "",
+      "relationship": null
+    },
+    "medications": {
+      "diabetes": "",
+      "blood_pressure": "",
+      "asthma": "",
+      "heart_condition": "",
+      "other": ""
+    },
+    "ai_responses": {
+      "ai_question_critical_0": "5 days",
+      "ai_question_critical_1": "yes",
+      "ai_question_critical_2": "no"
+    },
+    "files_uploaded": {},
+    "completed_at": "2025-08-13T09:18:53.461500"
+  },
+  "complaints": {
+    "raw_text": "fever, chills",
+    "symptoms_count": 2,
+    "chief_complaint": "Fever and chills",
+    "urgency_level": "medium",
+    "completed_at": "2025-08-13T09:19:06.171199"
+  },
+  "llm_timestamps": {
+    "4": "2025-08-13T09:19:06.180419"
+  },
+  "question_responses": {
+    "responses": {
+      "0": {
+        "question": "When did your fever first begin?",
+        "answer_value": "2_to_3_days",
+        "answer_text": "2 to 3 days ago",
+        "clinical_significance": "Intermediate duration may suggest a developing illness.",
+        "timestamp": "2025-08-13T03:50:05.474Z"
+      },
+      "1": {
+        "question": "How long have you been experiencing chills?",
+        "answer_value": "1_to_2_days",
+        "answer_text": "1 to 2 days",
+        "clinical_significance": "May indicate an ongoing infection.",
+        "timestamp": "2025-08-13T03:50:02.265Z"
+      },
+      "2": {
+        "question": "How would you rate the severity of your fever?",
+        "answer_value": "moderate",
+        "answer_text": "Moderate (noticeable fever)",
+        "clinical_significance": "Moderate fever may require more active management.",
+        "timestamp": "2025-08-13T03:49:40.577Z"
+      },
+      "3": {
+        "question": "What do your chills feel like?",
+        "answer_value": "constant",
+        "answer_text": "Constant (persistent)",
+        "clinical_significance": "Constant chills may indicate a continuous systemic response.",
+        "timestamp": "2025-08-13T03:49:38.649Z"
+      },
+      "4": {
+        "question": "What makes your fever better or worse?",
+        "answer_value": "activity",
+        "answer_text": "Physical activity",
+        "clinical_significance": "Worsening with activity may indicate a need for rest and recovery.",
+        "timestamp": "2025-08-13T03:49:37.735Z"
+      },
+      "5": {
+        "question": "Do you experience chills at a particular time of day?",
+        "answer_value": "no_specific_time",
+        "answer_text": "No specific time",
+        "clinical_significance": "Random timing may suggest a non-specific systemic response.",
+        "timestamp": "2025-08-13T03:49:36.679Z"
+      },
+      "6": {
+        "question": "Have you noticed any other symptoms accompanying your fever and chills?",
+        "answer_value": "body_aches",
+        "answer_text": "Body aches",
+        "clinical_significance": "Body aches are common with viral infections like influenza.",
+        "timestamp": "2025-08-13T03:49:35.487Z"
+      }
+    },
+    "completed_at": "2025-08-13T09:20:09.413588"
+  }
+}
